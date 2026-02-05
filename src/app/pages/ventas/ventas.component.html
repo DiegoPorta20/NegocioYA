@@ -1,0 +1,179 @@
+
+    <div class="ventas-container">
+      <div class="ventas-layout">
+        <!-- Panel de Búsqueda y Productos -->
+        <div class="productos-panel">
+          <div class="search-box">
+            <span class="material-icons">search</span>
+            <input
+              type="text"
+              placeholder="Buscar producto por nombre o código..."
+              [(ngModel)]="terminoBusqueda"
+              (input)="buscarProductos()"
+              class="search-input"
+            />
+          </div>
+
+          <div class="productos-grid">
+            @if (productosFiltrados().length === 0) {
+              <p class="empty-state">No se encontraron productos</p>
+            }
+            @for (producto of productosFiltrados(); track producto.id) {
+              <div class="producto-card" (click)="agregarAlCarrito(producto)">
+                <div class="producto-info">
+                  <div class="producto-nombre">{{ producto.nombre }}</div>
+                  <div class="producto-codigo">{{ producto.codigo }}</div>
+                  <div class="producto-stock" [class.bajo]="producto.stock <= producto.stockMinimo">
+                    Stock: {{ producto.stock }}
+                  </div>
+                </div>
+                <div class="producto-precio">
+                  S/ {{ producto.precio.toFixed(2) }}
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Panel de Carrito -->
+        <div class="carrito-panel">
+          <div class="panel-header">
+            <h2>🛒 Carrito de Venta</h2>
+            @if (items().length > 0) {
+              <button class="btn-clear" (click)="limpiarCarrito()">
+                <span class="material-icons">delete_outline</span>
+                Limpiar
+              </button>
+            }
+          </div>
+
+          <!-- Items del Carrito -->
+          <div class="carrito-items">
+            @if (items().length === 0) {
+              <div class="empty-cart">
+                <span class="material-icons">shopping_cart</span>
+                <p>Carrito vacío</p>
+                <small>Selecciona productos para agregar</small>
+              </div>
+            }
+            @for (item of items(); track $index) {
+              <div class="cart-item">
+                <div class="item-info">
+                  <div class="item-nombre">{{ item.producto.nombre }}</div>
+                  <div class="item-precio">S/ {{ item.precioUnitario.toFixed(2) }}</div>
+                </div>
+                <div class="item-actions">
+                  <div class="quantity-control">
+                    <button (click)="disminuirCantidad($index)" [disabled]="item.cantidad <= 1">
+                      <span class="material-icons">remove</span>
+                    </button>
+                    <input
+                      type="number"
+                      [(ngModel)]="item.cantidad"
+                      (change)="actualizarSubtotal($index)"
+                      min="1"
+                      [max]="item.producto.stock"
+                      class="quantity-input"
+                    />
+                    <button (click)="aumentarCantidad($index)" [disabled]="item.cantidad >= item.producto.stock">
+                      <span class="material-icons">add</span>
+                    </button>
+                  </div>
+                  <div class="item-subtotal">S/ {{ item.subtotal.toFixed(2) }}</div>
+                  <button class="btn-remove" (click)="eliminarItem($index)">
+                    <span class="material-icons">close</span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Totales -->
+          <div class="carrito-totales">
+            <div class="total-row">
+              <span>Subtotal:</span>
+              <span>S/ {{ subtotal().toFixed(2) }}</span>
+            </div>
+            <div class="total-row">
+              <span>Descuento:</span>
+              <input
+                type="number"
+                [(ngModel)]="descuento"
+                (input)="calcularTotal()"
+                min="0"
+                [max]="subtotal()"
+                step="0.10"
+                class="descuento-input"
+              />
+            </div>
+            <div class="total-row total-final">
+              <span>TOTAL:</span>
+              <span>S/ {{ total().toFixed(2) }}</span>
+            </div>
+          </div>
+
+          <!-- Método de Pago -->
+          <div class="metodo-pago">
+            <label>Método de Pago:</label>
+            <div class="metodos-grid">
+              <button
+                *ngFor="let metodo of metodosPago"
+                [class.active]="metodoPagoSeleccionado === metodo.value"
+                (click)="metodoPagoSeleccionado = metodo.value"
+                class="metodo-btn"
+              >
+                <span class="material-icons">{{ metodo.icon }}</span>
+                {{ metodo.label }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Cliente (Opcional) -->
+          <div class="cliente-select">
+            <label>Cliente (opcional):</label>
+            <select [(ngModel)]="clienteSeleccionado" class="form-select">
+              <option [ngValue]="null">Sin cliente</option>
+              <option *ngFor="let cliente of clientes" [ngValue]="cliente">
+                {{ cliente.nombre }} {{ cliente.apellido }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Botón de Cobrar -->
+          <button
+            class="btn-cobrar"
+            [disabled]="items().length === 0"
+            (click)="procesarVenta()"
+          >
+            <span class="material-icons">payments</span>
+            COBRAR - S/ {{ total().toFixed(2) }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Confirmación -->
+    @if (mostrarConfirmacion) {
+      <div class="modal-overlay" (click)="cerrarConfirmacion()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+          <div class="modal-header success">
+            <span class="material-icons">check_circle</span>
+            <h2>¡Venta Registrada!</h2>
+          </div>
+          <div class="modal-body">
+            <p class="venta-numero">Venta #{{ ultimaVenta?.numero }}</p>
+            <p class="venta-total">Total: S/ {{ ultimaVenta ? ultimaVenta.total.toFixed(2) : '0.00' }}</p>
+            <p class="venta-metodo">{{ ultimaVenta?.metodoPago }}</p>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-secondary" (click)="cerrarConfirmacion()">
+              Cerrar
+            </button>
+            <button class="btn-primary" (click)="nuevaVenta()">
+              Nueva Venta
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  

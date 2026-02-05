@@ -1,0 +1,212 @@
+
+    .login-container {
+      min-height: 100vh;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--primary-600) 0%, var(--accent-500) 100%);
+      overflow: auto;
+    }
+
+    .login-card-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      height: 100vh;
+      background: white;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .login-portada {
+      position: relative;
+      min-height: 500px;
+      background: var(--primary-700);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .portada-img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.8;
+    }
+
+    .portada-overlay {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      color: white;
+      padding: 2rem;
+    }
+
+    .logo {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 1.5rem;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+    }
+
+    .portada-overlay h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem 0;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .portada-overlay p {
+      font-size: 1.125rem;
+      opacity: 0.9;
+      margin: 0;
+    }
+
+    .login-form-section {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    mat-card {
+      width: 100%;
+      max-width: 400px;
+      box-shadow: none !important;
+    }
+
+    h2 {
+      color: var(--primary-700);
+      font-size: 1.875rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem 0;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      margin: 0 0 2rem 0;
+      font-size: 0.875rem;
+    }
+
+    .error-message {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--error-50);
+      color: var(--error-700);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      font-size: 0.875rem;
+    }
+
+    .error-message mat-icon {
+      font-size: 1.25rem;
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+
+    .full-width {
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+
+    .login-btn {
+      height: 48px;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+
+    .demo-credentials {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+      font-size: 0.813rem;
+      color: var(--text-secondary);
+    }
+
+    .demo-credentials p {
+      margin: 0.25rem 0;
+    }
+
+    .demo-credentials strong {
+      color: var(--text-primary);
+    }
+
+    .registro-link {
+      text-align: center;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .registro-link p {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      margin: 0;
+    }
+
+    .registro-link a {
+      color: var(--accent-500);
+      font-weight: 600;
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+
+    .registro-link a:hover {
+      color: var(--accent-600);
+      text-decoration: underline;
+    }
+
+    /* Tablet */
+    @media (max-width: 768px) {
+      .login-card-wrapper {
+        grid-template-columns: 1fr;
+      }
+
+      .login-portada {
+        min-height: 250px;
+      }
+
+      .logo {
+        width: 80px;
+        height: 80px;
+      }
+
+      .portada-overlay h1 {
+        font-size: 1.875rem;
+      }
+
+      .portada-overlay p {
+        font-size: 1rem;
+      }
+    }
+
+    /* Mobile */
+    @media (max-width: 480px) {
+      .login-container {
+        padding: 0;
+      }
+
+      .login-card-wrapper {
+        border-radius: 0;
+        min-height: 100vh;
+      }
+
+      .login-portada {
+        min-height: 200px;
+      }
+
+      .login-form-section {
+        padding: 1.5rem;
+      }
+
+      h2 {
+        font-size: 1.5rem;
+      }
+    }
+

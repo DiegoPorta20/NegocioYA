@@ -1,0 +1,126 @@
+
+    <div class="reportes-container">
+      <h2>📊 Reportes y Estadísticas</h2>
+
+      <!-- Resumen General -->
+      <div class="resumen-grid">
+        <div class="resumen-card">
+          <div class="resumen-icon">💰</div>
+          <div class="resumen-info">
+            <div class="resumen-label">Ventas Totales</div>
+            <div class="resumen-value">S/ {{ ventasTotales().toFixed(2) }}</div>
+          </div>
+        </div>
+
+        <div class="resumen-card">
+          <div class="resumen-icon">🛒</div>
+          <div class="resumen-info">
+            <div class="resumen-label">Total de Ventas</div>
+            <div class="resumen-value">{{ numeroVentas() }}</div>
+          </div>
+        </div>
+
+        <div class="resumen-card">
+          <div class="resumen-icon">📈</div>
+          <div class="resumen-info">
+            <div class="resumen-label">Ticket Promedio</div>
+            <div class="resumen-value">S/ {{ ticketPromedio().toFixed(2) }}</div>
+          </div>
+        </div>
+
+        <div class="resumen-card">
+          <div class="resumen-icon">📦</div>
+          <div class="resumen-info">
+            <div class="resumen-label">Productos Vendidos</div>
+            <div class="resumen-value">{{ productosVendidos() }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ventas Recientes -->
+      <div class="card mt-4">
+        <div class="card-header">
+          <h3>📋 Historial de Ventas</h3>
+        </div>
+        <div class="card-body">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Número</th>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Items</th>
+                <th>Método de Pago</th>
+                <th>Total</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (venta of ventas(); track venta.id) {
+                <tr>
+                  <td><strong>{{ venta.numero }}</strong></td>
+                  <td>{{ formatearFecha(venta.fecha) }}</td>
+                  <td>{{ venta.cliente ? venta.cliente.nombre + ' ' + venta.cliente.apellido : 'Sin cliente' }}</td>
+                  <td>{{ venta.items.length }}</td>
+                  <td>
+                    <span class="metodo-badge">{{ venta.metodoPago }}</span>
+                  </td>
+                  <td class="total-cell">S/ {{ venta.total.toFixed(2) }}</td>
+                  <td>
+                    <span class="badge badge-success">{{ venta.estado }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Productos Más Vendidos -->
+      <div class="stats-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>🏆 Productos Más Vendidos</h3>
+          </div>
+          <div class="card-body">
+            <div class="ranking-list">
+              @for (producto of productosMasVendidos(); track $index) {
+                <div class="ranking-item">
+                  <div class="ranking-numero">{{ $index + 1 }}</div>
+                  <div class="ranking-info">
+                    <div class="ranking-nombre">{{ producto.nombre }}</div>
+                    <div class="ranking-cantidad">{{ producto.cantidadVendida }} unidades</div>
+                  </div>
+                  <div class="ranking-total">S/ {{ producto.totalVentas.toFixed(2) }}</div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>⚠️ Productos con Stock Bajo</h3>
+          </div>
+          <div class="card-body">
+            <div class="stock-list">
+              @for (producto of productosStockBajo(); track producto.id) {
+                <div class="stock-item-report">
+                  <div class="stock-info-report">
+                    <div class="stock-nombre">{{ producto.nombre }}</div>
+                    <div class="stock-codigo">{{ producto.codigo }}</div>
+                  </div>
+                  <div class="stock-cantidad" 
+                    [class.critico]="producto.stock < producto.stockMinimo / 2">
+                    {{ producto.stock }} / {{ producto.stockMinimo }}
+                  </div>
+                </div>
+              } @empty {
+                <p class="empty-state">✅ Todos los productos tienen stock suficiente</p>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  

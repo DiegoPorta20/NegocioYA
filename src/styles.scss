@@ -1,0 +1,695 @@
+
+// ============================================
+// 🎨 NegocioYA - Sistema de Diseño Profesional
+// ============================================
+// Paleta de colores validada para negocios:
+// • Azul Oscuro #10375C → confianza, estructura
+// • Turquesa #2AB7B7 → acción, rapidez, ventas
+// • Gris Carbón #4A4A4A → estabilidad
+// • Blanco #FFFFFF → limpieza, claridad
+// ============================================
+
+@use '@angular/material' as mat;
+
+// ============================================
+// 🎨 PALETA DE COLORES CUSTOM - NegocioYA
+// ============================================
+
+// Paleta Primaria - Azul Oscuro (Confianza y Estructura)
+$negocioya-primary-palette: (
+  50: #e2e9ed,
+  100: #b6c8d3,
+  200: #85a3b6,
+  300: #547e98,
+  400: #2f6282,
+  500: #10375C, // Color principal
+  600: #0e3154,
+  700: #0c2a4a,
+  800: #09233f,
+  900: #05162e,
+  contrast: (
+    50: rgba(0, 0, 0, 0.87),
+    100: rgba(0, 0, 0, 0.87),
+    200: rgba(0, 0, 0, 0.87),
+    300: white,
+    400: white,
+    500: white,
+    600: white,
+    700: white,
+    800: white,
+    900: white,
+  )
+);
+
+// Paleta Accent - Turquesa (Acción y Ventas)
+$negocioya-accent-palette: (
+  50: #e5f5f5,
+  100: #bfe6e6,
+  200: #94d6d6,
+  300: #69c5c5,
+  400: #48b9b9,
+  500: #2AB7B7, // Color de acción
+  600: #25a0a0,
+  700: #1f8787,
+  800: #196f6f,
+  900: #0f4848,
+  contrast: (
+    50: rgba(0, 0, 0, 0.87),
+    100: rgba(0, 0, 0, 0.87),
+    200: rgba(0, 0, 0, 0.87),
+    300: rgba(0, 0, 0, 0.87),
+    400: white,
+    500: white,
+    600: white,
+    700: white,
+    800: white,
+    900: white,
+  )
+);
+
+// ============================================
+// 🎨 CONFIGURACIÓN DEL TEMA MATERIAL
+// ============================================
+
+html {
+  @include mat.theme((
+    color: (
+      primary: $negocioya-primary-palette,
+      tertiary: $negocioya-accent-palette,
+    ),
+    typography: 'Inter',
+    density: 0,
+  ));
+}
+
+// ============================================
+// 🎨 VARIABLES CSS GLOBALES - NegocioYA
+// ============================================
+
+:root {
+  // Colores de Marca
+  --color-primary: #10375C;
+  --color-primary-light: #2f6282;
+  --color-primary-dark: #0c2a4a;
+
+  --color-accent: #2AB7B7;
+  --color-accent-light: #48b9b9;
+  --color-accent-dark: #1f8787;
+
+  --color-neutral: #4A4A4A;
+  --color-neutral-light: #6B6B6B;
+  --color-neutral-dark: #2E2E2E;
+
+  // Grises del Sistema
+  --color-bg: #FFFFFF;
+  --color-bg-secondary: #EFF3F8;
+  --color-bg-tertiary: #E5EBF1;
+  --color-border: #D1DBE5;
+  --color-text: #212529;
+  --color-text-secondary: #6C757D;
+
+  // Estados
+  --color-success: #28A745;
+  --color-warning: #FFC107;
+  --color-error: #DC3545;
+  --color-info: #17A2B8;
+
+  // Sombras
+  --shadow-sm: 0 1px 2px 0 rgba(16, 55, 92, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(16, 55, 92, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(16, 55, 92, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(16, 55, 92, 0.1);
+
+  // Espaciado
+  --spacing-xs: 0.25rem;  // 4px
+  --spacing-sm: 0.5rem;   // 8px
+  --spacing-md: 1rem;     // 16px
+  --spacing-lg: 1.5rem;   // 24px
+  --spacing-xl: 2rem;     // 32px
+  --spacing-2xl: 3rem;    // 48px
+
+  // Border Radius
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  // Transiciones
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  // Tipografía
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-size-xs: 0.75rem;    // 12px
+  --font-size-sm: 0.875rem;   // 14px
+  --font-size-base: 1rem;     // 16px
+  --font-size-lg: 1.125rem;   // 18px
+  --font-size-xl: 1.25rem;    // 20px
+  --font-size-2xl: 1.5rem;    // 24px
+  --font-size-3xl: 1.875rem;  // 30px
+  --font-size-4xl: 2.25rem;   // 36px
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  // Z-index
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-fixed: 1030;
+  --z-modal-backdrop: 1040;
+  --z-modal: 1050;
+  --z-popover: 1060;
+  --z-tooltip: 1070;
+}
+
+// ============================================
+// 🎨 ESTILOS BASE
+// ============================================
+
+body {
+  color-scheme: light;
+  background-color: var(--color-bg-secondary);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.5;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body {
+  height: 100%;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+// ============================================
+// 🎨 COMPONENTES UI - NegocioYA
+// ============================================
+
+// Botones Personalizados
+.btn-primary {
+  background-color: var(--color-accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 0.625rem 1.25rem;
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: var(--shadow-sm);
+
+  &:hover {
+    background-color: var(--color-accent-dark);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-secondary {
+  background-color: var(--color-primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 0.625rem 1.25rem;
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+
+  &:hover {
+    background-color: var(--color-primary-light);
+  }
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--color-accent);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  padding: 0.625rem 1.25rem;
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+
+  &:hover {
+    background-color: var(--color-accent);
+    color: white;
+  }
+}
+
+// Cards (Tarjetas)
+.card {
+  background-color: var(--color-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--spacing-lg);
+  transition: box-shadow var(--transition-base);
+
+  &:hover {
+    box-shadow: var(--shadow-lg);
+  }
+
+  &.card-bordered {
+    border-left: 4px solid var(--color-accent);
+  }
+
+  &.card-primary {
+    border-left: 4px solid var(--color-primary);
+  }
+}
+
+.card-header {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-md);
+}
+
+.card-body {
+  color: var(--color-text);
+}
+
+// KPI Cards (Métricas)
+.kpi-card {
+  background-color: var(--color-bg);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-md);
+  border-left: 4px solid var(--color-accent);
+  transition: all var(--transition-base);
+
+  &:hover {
+    box-shadow: var(--shadow-xl);
+    transform: translateY(-2px);
+  }
+
+  .kpi-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .kpi-value {
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+    margin-top: var(--spacing-xs);
+  }
+
+  .kpi-trend {
+    font-size: var(--font-size-sm);
+    margin-top: var(--spacing-xs);
+
+    &.positive {
+      color: var(--color-success);
+    }
+
+    &.negative {
+      color: var(--color-error);
+    }
+  }
+}
+
+// Tablas
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--color-bg);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+
+  thead {
+    background-color: var(--color-bg-tertiary);
+
+    th {
+      padding: var(--spacing-md);
+      text-align: left;
+      font-weight: var(--font-weight-semibold);
+      font-size: var(--font-size-sm);
+      color: var(--color-neutral);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid var(--color-border);
+      transition: background-color var(--transition-fast);
+
+      &:hover {
+        background-color: var(--color-bg-secondary);
+      }
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    td {
+      padding: var(--spacing-md);
+      font-size: var(--font-size-base);
+      color: var(--color-text);
+    }
+  }
+}
+
+// Formularios
+.form-group {
+  margin-bottom: var(--spacing-lg);
+
+  label {
+    display: block;
+    font-weight: var(--font-weight-medium);
+    font-size: var(--font-size-sm);
+    color: var(--color-neutral);
+    margin-bottom: var(--spacing-xs);
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+
+    &:focus {
+      outline: none;
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px rgba(42, 183, 183, 0.1);
+    }
+
+    &.error {
+      border-color: var(--color-error);
+    }
+  }
+
+  .error-message {
+    color: var(--color-error);
+    font-size: var(--font-size-sm);
+    margin-top: var(--spacing-xs);
+  }
+}
+
+// Badges
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  border-radius: var(--radius-full);
+
+  &.badge-success {
+    background-color: #d4edda;
+    color: var(--color-success);
+  }
+
+  &.badge-warning {
+    background-color: #fff3cd;
+    color: #856404;
+  }
+
+  &.badge-error {
+    background-color: #f8d7da;
+    color: var(--color-error);
+  }
+
+  &.badge-info {
+    background-color: #d1ecf1;
+    color: var(--color-info);
+  }
+}
+
+// Alertas de Stock
+.stock-alert {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+
+  &.low {
+    background-color: #fff3cd;
+    color: #856404;
+    border-left: 4px solid var(--color-warning);
+  }
+
+  &.critical {
+    background-color: #f8d7da;
+    color: var(--color-error);
+    border-left: 4px solid var(--color-error);
+  }
+
+  &.good {
+    background-color: #d4edda;
+    color: var(--color-success);
+    border-left: 4px solid var(--color-success);
+  }
+}
+
+// Floating Action Button (FAB)
+.fab {
+  position: fixed;
+  bottom: var(--spacing-xl);
+  right: var(--spacing-xl);
+  width: 56px;
+  height: 56px;
+  background-color: var(--color-accent);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  box-shadow: var(--shadow-xl);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  transition: all var(--transition-base);
+  z-index: var(--z-sticky);
+
+  &:hover {
+    background-color: var(--color-accent-dark);
+    transform: scale(1.1);
+    box-shadow: 0 12px 24px rgba(42, 183, 183, 0.3);
+  }
+
+  &:active {
+    transform: scale(1.05);
+  }
+}
+
+// Iconos con hover
+.icon-action {
+  color: var(--color-neutral);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+
+  &:hover {
+    color: var(--color-accent);
+  }
+}
+
+// Sidebar
+.sidebar {
+  background-color: var(--color-primary);
+  color: white;
+  width: 260px;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-lg);
+
+  .logo {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: white;
+    margin-bottom: var(--spacing-2xl);
+  }
+
+  .nav-item {
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    color: rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    margin-bottom: var(--spacing-sm);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    font-weight: var(--font-weight-medium);
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    &.active {
+      background-color: var(--color-accent);
+      color: white;
+    }
+  }
+}
+
+// Contenido principal
+.main-content {
+  margin-left: 260px;
+  padding: var(--spacing-xl);
+  min-height: 100vh;
+}
+
+// Grid de KPIs
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+}
+
+// ============================================
+// 📱 RESPONSIVE - Mobile First
+// ============================================
+
+@media (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+
+  .main-content {
+    margin-left: 0;
+    padding: var(--spacing-md);
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .table {
+    font-size: var(--font-size-sm);
+
+    thead th,
+    tbody td {
+      padding: var(--spacing-sm);
+    }
+  }
+
+  // Bottom Navigation Mobile
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: white;
+    box-shadow: 0 -2px 10px rgba(16, 55, 92, 0.1);
+    display: flex;
+    justify-content: space-around;
+    padding: var(--spacing-sm) 0;
+    z-index: var(--z-sticky);
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--color-neutral);
+      font-size: var(--font-size-xs);
+      padding: var(--spacing-xs);
+      cursor: pointer;
+      transition: color var(--transition-fast);
+
+      &.active {
+        color: var(--color-accent);
+      }
+
+      .material-icons {
+        font-size: 24px;
+        margin-bottom: 2px;
+      }
+    }
+  }
+
+  .fab {
+    bottom: 80px;
+    right: var(--spacing-md);
+  }
+}
+
+// ============================================
+// 🎨 UTILIDADES
+// ============================================
+
+.text-primary { color: var(--color-primary); }
+.text-accent { color: var(--color-accent); }
+.text-success { color: var(--color-success); }
+.text-warning { color: var(--color-warning); }
+.text-error { color: var(--color-error); }
+.text-muted { color: var(--color-text-secondary); }
+
+.bg-primary { background-color: var(--color-primary); }
+.bg-accent { background-color: var(--color-accent); }
+.bg-light { background-color: var(--color-bg-secondary); }
+
+.font-bold { font-weight: var(--font-weight-bold); }
+.font-semibold { font-weight: var(--font-weight-semibold); }
+.font-medium { font-weight: var(--font-weight-medium); }
+
+.mt-0 { margin-top: 0; }
+.mt-1 { margin-top: var(--spacing-xs); }
+.mt-2 { margin-top: var(--spacing-sm); }
+.mt-3 { margin-top: var(--spacing-md); }
+.mt-4 { margin-top: var(--spacing-lg); }
+.mt-5 { margin-top: var(--spacing-xl); }
+
+.mb-0 { margin-bottom: 0; }
+.mb-1 { margin-bottom: var(--spacing-xs); }
+.mb-2 { margin-bottom: var(--spacing-sm); }
+.mb-3 { margin-bottom: var(--spacing-md); }
+.mb-4 { margin-bottom: var(--spacing-lg); }
+.mb-5 { margin-bottom: var(--spacing-xl); }
+
+.p-0 { padding: 0; }
+.p-1 { padding: var(--spacing-xs); }
+.p-2 { padding: var(--spacing-sm); }
+.p-3 { padding: var(--spacing-md); }
+.p-4 { padding: var(--spacing-lg); }
+.p-5 { padding: var(--spacing-xl); }
+
+.shadow-sm { box-shadow: var(--shadow-sm); }
+.shadow-md { box-shadow: var(--shadow-md); }
+.shadow-lg { box-shadow: var(--shadow-lg); }
+.shadow-xl { box-shadow: var(--shadow-xl); }
+
+.rounded { border-radius: var(--radius-md); }
+.rounded-lg { border-radius: var(--radius-lg); }
+.rounded-full { border-radius: var(--radius-full); }
+

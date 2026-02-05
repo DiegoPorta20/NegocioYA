@@ -1,0 +1,121 @@
+
+    <div class="dashboard">
+      <!-- KPIs Grid -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">💰 Ventas del Día</div>
+          <div class="kpi-value">S/ {{ kpis().ventasDelDia.toFixed(2) }}</div>
+          <div class="kpi-trend" [class.positive]="kpis().tendenciaVentas > 0" [class.negative]="kpis().tendenciaVentas < 0">
+            <span class="material-icons">{{ kpis().tendenciaVentas > 0 ? 'trending_up' : 'trending_down' }}</span>
+            {{ kpis().tendenciaVentas > 0 ? '+' : '' }}{{ kpis().tendenciaVentas.toFixed(1) }}%
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">🛒 Número de Ventas</div>
+          <div class="kpi-value">{{ kpis().numeroVentas }}</div>
+          <div class="kpi-info">Ventas registradas hoy</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">📈 Ganancia Estimada</div>
+          <div class="kpi-value">S/ {{ kpis().gananciaDiaria.toFixed(2) }}</div>
+          <div class="kpi-trend" [class.positive]="kpis().tendenciaGanancias > 0" [class.negative]="kpis().tendenciaGanancias < 0">
+            <span class="material-icons">{{ kpis().tendenciaGanancias > 0 ? 'trending_up' : 'trending_down' }}</span>
+            {{ kpis().tendenciaGanancias > 0 ? '+' : '' }}{{ kpis().tendenciaGanancias.toFixed(1) }}%
+          </div>
+        </div>
+
+        <div class="kpi-card" [class.warning]="kpis().productosStockBajo > 0">
+          <div class="kpi-label">📦 Stock Bajo</div>
+          <div class="kpi-value" [class.text-warning]="kpis().productosStockBajo > 0">
+            {{ kpis().productosStockBajo }}
+          </div>
+          <div class="kpi-info">Productos requieren reposición</div>
+        </div>
+      </div>
+
+      <!-- Sección de Alertas y Acciones Rápidas -->
+      <div class="dashboard-grid">
+        <!-- Productos con Stock Bajo -->
+        <div class="card">
+          <div class="card-header">
+            <h3>⚠️ Productos con Stock Bajo</h3>
+            <a routerLink="/inventario" class="link-action">Ver todos</a>
+          </div>
+          <div class="card-body">
+            @if (productosStockBajo().length === 0) {
+              <p class="empty-state">✅ Todos los productos tienen stock suficiente</p>
+            } @else {
+              <div class="stock-list">
+                @for (producto of productosStockBajo(); track producto.id) {
+                  <div class="stock-item">
+                    <div class="stock-info">
+                      <div class="producto-nombre">{{ producto.nombre }}</div>
+                      <div class="producto-codigo">{{ producto.codigo }}</div>
+                    </div>
+                    <div class="stock-badge" [class.critical]="producto.stock < producto.stockMinimo / 2">
+                      {{ producto.stock }} unidades
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Ventas Recientes -->
+        <div class="card">
+          <div class="card-header">
+            <h3>🧾 Ventas Recientes</h3>
+            <a routerLink="/ventas" class="link-action">Ver todas</a>
+          </div>
+          <div class="card-body">
+            @if (ventasRecientes().length === 0) {
+              <p class="empty-state">No hay ventas registradas hoy</p>
+            } @else {
+              <div class="ventas-list">
+                @for (venta of ventasRecientes(); track venta.id) {
+                  <div class="venta-item">
+                    <div class="venta-info">
+                      <div class="venta-numero">{{ venta.numero }}</div>
+                      <div class="venta-hora">{{ formatearHora(venta.fecha) }}</div>
+                    </div>
+                    <div class="venta-total">S/ {{ venta.total.toFixed(2) }}</div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Acciones Rápidas -->
+      <div class="quick-actions">
+        <h3>⚡ Acciones Rápidas</h3>
+        <div class="actions-grid">
+          <a routerLink="/ventas" class="action-card primary">
+            <span class="material-icons">add_shopping_cart</span>
+            <span>Nueva Venta</span>
+          </a>
+          <a routerLink="/productos" class="action-card">
+            <span class="material-icons">add_box</span>
+            <span>Agregar Producto</span>
+          </a>
+          <a routerLink="/clientes" class="action-card">
+            <span class="material-icons">person_add</span>
+            <span>Nuevo Cliente</span>
+          </a>
+          <a routerLink="/reportes" class="action-card">
+            <span class="material-icons">description</span>
+            <span>Ver Reportes</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAB para venta rápida -->
+    <button class="fab" routerLink="/ventas" title="Nueva Venta">
+      <span class="material-icons">add</span>
+    </button>
+  

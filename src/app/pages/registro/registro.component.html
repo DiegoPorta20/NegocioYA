@@ -1,0 +1,238 @@
+<div class="registro-container">
+  <div class="registro-card">
+    <div class="registro-header">
+      <img src="img/logo.png" alt="NegocioYA" class="logo">
+      <h1>Registra tu Negocio</h1>
+      <p class="subtitle">Comienza a gestionar tu empresa de forma inteligente</p>
+    </div>
+
+    @if (error()) {
+      <div class="error-message">
+        <mat-icon>error</mat-icon>
+        <span>{{ error() }}</span>
+      </div>
+    }
+
+    <form (ngSubmit)="onSubmit()" #registroForm="ngForm">
+      <mat-stepper linear #stepper>
+        <!-- Paso 1: Datos de la Empresa -->
+        <mat-step label="Datos de la Empresa">
+          <div class="step-content">
+            <h3>Información de tu Negocio</h3>
+            
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Nombre del Negocio</mat-label>
+              <mat-icon matPrefix>store</mat-icon>
+              <input
+                matInput
+                type="text"
+                [(ngModel)]="empresa.nombre"
+                name="nombreEmpresa"
+                required
+                placeholder="Ej: Bodega San Martín"
+              >
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>RUC (Opcional)</mat-label>
+              <mat-icon matPrefix>badge</mat-icon>
+              <input
+                matInput
+                type="text"
+                [(ngModel)]="empresa.ruc"
+                name="ruc"
+                maxlength="11"
+              >
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Rubro del Negocio</mat-label>
+              <mat-icon matPrefix>category</mat-icon>
+              <mat-select [(ngModel)]="empresa.rubro" name="rubro">
+                @for (rubro of rubros; track rubro) {
+                  <mat-option [value]="rubro">{{ rubro }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email del Negocio</mat-label>
+              <mat-icon matPrefix>email</mat-icon>
+              <input
+                matInput
+                type="email"
+                [(ngModel)]="empresa.email"
+                name="emailEmpresa"
+                required
+              >
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Teléfono (Opcional)</mat-label>
+              <mat-icon matPrefix>phone</mat-icon>
+              <input
+                matInput
+                type="tel"
+                [(ngModel)]="empresa.telefono"
+                name="telefono"
+              >
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Dirección (Opcional)</mat-label>
+              <mat-icon matPrefix>location_on</mat-icon>
+              <input
+                matInput
+                type="text"
+                [(ngModel)]="empresa.direccion"
+                name="direccion"
+              >
+            </mat-form-field>
+
+            <div class="step-actions">
+              <button mat-raised-button color="primary" matStepperNext type="button">
+                Siguiente
+                <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+          </div>
+        </mat-step>
+
+        <!-- Paso 2: Datos del Usuario Administrador -->
+        <mat-step label="Usuario Administrador">
+          <div class="step-content">
+            <h3>Crea tu Usuario Administrador</h3>
+            
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Nombre Completo</mat-label>
+              <mat-icon matPrefix>person</mat-icon>
+              <input
+                matInput
+                type="text"
+                [(ngModel)]="usuario.nombreUsuario"
+                name="nombreUsuario"
+                required
+              >
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email</mat-label>
+              <mat-icon matPrefix>email</mat-icon>
+              <input
+                matInput
+                type="email"
+                [(ngModel)]="usuario.emailUsuario"
+                name="emailUsuario"
+                required
+              >
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Contraseña</mat-label>
+              <mat-icon matPrefix>lock</mat-icon>
+              <input
+                matInput
+                [type]="showPassword() ? 'text' : 'password'"
+                [(ngModel)]="usuario.password"
+                name="password"
+                required
+                minlength="6"
+              >
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                (click)="showPassword.set(!showPassword())"
+              >
+                <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Confirmar Contraseña</mat-label>
+              <mat-icon matPrefix>lock</mat-icon>
+              <input
+                matInput
+                [type]="showPassword() ? 'text' : 'password'"
+                [(ngModel)]="usuario.confirmarPassword"
+                name="confirmarPassword"
+                required
+              >
+            </mat-form-field>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious type="button">
+                <mat-icon>arrow_back</mat-icon>
+                Atrás
+              </button>
+              <button mat-raised-button color="primary" matStepperNext type="button">
+                Siguiente
+                <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+          </div>
+        </mat-step>
+
+        <!-- Paso 3: Confirmación -->
+        <mat-step label="Confirmación">
+          <div class="step-content">
+            <h3>Confirma tus Datos</h3>
+            
+            <div class="confirmacion-card">
+              <h4>Datos de la Empresa</h4>
+              <div class="dato-item">
+                <strong>Nombre:</strong> {{ empresa.nombre }}
+              </div>
+              @if (empresa.ruc) {
+                <div class="dato-item">
+                  <strong>RUC:</strong> {{ empresa.ruc }}
+                </div>
+              }
+              @if (empresa.rubro) {
+                <div class="dato-item">
+                  <strong>Rubro:</strong> {{ empresa.rubro }}
+                </div>
+              }
+              <div class="dato-item">
+                <strong>Email:</strong> {{ empresa.email }}
+              </div>
+            </div>
+
+            <div class="confirmacion-card">
+              <h4>Usuario Administrador</h4>
+              <div class="dato-item">
+                <strong>Nombre:</strong> {{ usuario.nombreUsuario }}
+              </div>
+              <div class="dato-item">
+                <strong>Email:</strong> {{ usuario.emailUsuario }}
+              </div>
+            </div>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious type="button">
+                <mat-icon>arrow_back</mat-icon>
+                Atrás
+              </button>
+              <button
+                mat-raised-button
+                color="primary"
+                type="submit"
+                [disabled]="loading()"
+              >
+                @if (loading()) {
+                  Registrando...
+                } @else {
+                  Crear Cuenta
+                }
+              </button>
+            </div>
+          </div>
+        </mat-step>
+      </mat-stepper>
+    </form>
+
+    <div class="login-link">
+      <p>¿Ya tienes una cuenta? <a routerLink="/login">Iniciar Sesión</a></p>
+    </div>
+  </div>
+</div>
