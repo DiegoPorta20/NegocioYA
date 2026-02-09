@@ -8,6 +8,25 @@ export interface DashboardKPIs {
   tendenciaGanancias: number;
 }
 
+// Estadísticas del dashboard desde el backend
+export interface DashboardStats {
+  todaySales?: number;
+  todayRevenue?: number;
+  todayProfit?: number;
+  lowStockProducts?: number;
+  totalProducts?: number;
+  totalClients?: number;
+}
+
+// Reporte de ventas desde el backend
+export interface SalesReport {
+  totalSales?: number;
+  totalRevenue?: number;
+  totalProfit?: number;
+  salesByDay?: { date: string; sales?: number; revenue?: number }[];
+  topProducts?: { productName: string; quantity?: number; revenue?: number }[];
+}
+
 // Datos para gráficos
 export interface VentasPorDia {
   fecha: Date;

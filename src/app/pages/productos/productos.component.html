@@ -1,172 +1,175 @@
+<div class="page-container">
+  <p-toast position="top-right" [life]="3000" [showTransformOptions]="'translateX(100%)'" [hideTransformOptions]="'translateX(100%)'"></p-toast>
+  <p-confirmDialog></p-confirmDialog>
 
-    <div class="productos-container">
-      <!-- Header con acciones -->
-      <div class="page-header">
-        <div class="header-left">
-          <h2>📦 Gestión de Productos</h2>
-          <p>Total: {{ productos().length }} productos</p>
-        </div>
-        <button class="btn-primary" (click)="abrirFormulario()">
-          <span class="material-icons">add</span>
-          Nuevo Producto
-        </button>
-      </div>
-
-      <!-- Filtros y búsqueda -->
-      <div class="filtros-container">
-        <div class="search-box">
-          <span class="material-icons">search</span>
-          <input
-            type="text"
-            placeholder="Buscar por nombre, código o descripción..."
-            [(ngModel)]="terminoBusqueda"
-            (input)="filtrarProductos()"
-          />
-        </div>
-        <select [(ngModel)]="categoriaFiltro" (change)="filtrarProductos()" class="filter-select">
-          <option value="">Todas las categorías</option>
-          <option *ngFor="let cat of categorias" [value]="cat">{{ cat }}</option>
-        </select>
-        <select [(ngModel)]="estadoFiltro" (change)="filtrarProductos()" class="filter-select">
-          <option value="todos">Todos</option>
-          <option value="activos">Activos</option>
-          <option value="inactivos">Inactivos</option>
-        </select>
-      </div>
-
-      <!-- Tabla de productos -->
-      <div class="card">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>Código</th>
-              <th>Producto</th>
-              <th>Categoría</th>
-              <th>Precio</th>
-              <th>Stock</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            @if (productosFiltrados().length === 0) {
-              <tr>
-                <td colspan="7" class="empty-state">No se encontraron productos</td>
-              </tr>
-            }
-            @for (producto of productosFiltrados(); track producto.id) {
-              <tr>
-                <td><span class="codigo-badge">{{ producto.codigo }}</span></td>
-                <td>
-                  <div class="producto-cell">
-                    <div class="producto-nombre">{{ producto.nombre }}</div>
-                    <div class="producto-desc">{{ producto.descripcion }}</div>
-                  </div>
-                </td>
-                <td>{{ producto.categoria }}</td>
-                <td class="precio-cell">S/ {{ producto.precio.toFixed(2) }}</td>
-                <td>
-                  <span class="stock-badge" 
-                    [class.bajo]="producto.stock <= producto.stockMinimo"
-                    [class.critico]="producto.stock < producto.stockMinimo / 2">
-                    {{ producto.stock }}
-                  </span>
-                </td>
-                <td>
-                  <span class="badge" [class.badge-success]="producto.activo" [class.badge-error]="!producto.activo">
-                    {{ producto.activo ? 'Activo' : 'Inactivo' }}
-                  </span>
-                </td>
-                <td>
-                  <div class="acciones">
-                    <button class="btn-icon" (click)="editarProducto(producto)" title="Editar">
-                      <span class="material-icons">edit</span>
-                    </button>
-                    <button class="btn-icon danger" (click)="eliminarProducto(producto)" title="Eliminar">
-                      <span class="material-icons">delete</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Productos</h1>
+      <span class="page-subtitle">{{ productos().length }} productos en catálogo</span>
     </div>
+    <div class="header-actions">
+      <p-button
+        label="Nuevo Producto"
+        icon="pi pi-plus"
+        (onClick)="abrirFormulario()"
+      ></p-button>
+    </div>
+  </div>
 
-    <!-- Modal de formulario -->
-    @if (mostrarFormulario) {
-      <div class="modal-overlay" (click)="cerrarFormulario()">
-        <div class="modal-content large" (click)="$event.stopPropagation()">
-          <div class="modal-header">
-            <h2>{{ productoEditando ? 'Editar Producto' : 'Nuevo Producto' }}</h2>
-            <button class="btn-close" (click)="cerrarFormulario()">
-              <span class="material-icons">close</span>
-            </button>
-          </div>
-          <div class="modal-body">
-            <form class="product-form">
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Código *</label>
-                  <input type="text" [(ngModel)]="formulario.codigo" name="codigo" required />
-                </div>
-                <div class="form-group">
-                  <label>Categoría *</label>
-                  <select [(ngModel)]="formulario.categoria" name="categoria" required>
-                    <option value="">Seleccionar...</option>
-                    <option *ngFor="let cat of categorias" [value]="cat">{{ cat }}</option>
-                  </select>
-                </div>
-              </div>
+  <!-- Filters Bar -->
+  <div class="filters-bar">
+    <div class="search-input">
+      <span class="p-input-icon-left w-full">
+        <i class="pi pi-search"></i>
+        <input
+          type="text"
+          pInputText
+          placeholder="Buscar por nombre, código o descripción..."
+          [(ngModel)]="terminoBusqueda"
+          (input)="filtrarProductos()"
+          class="w-full"
+        />
+      </span>
+    </div>
+    <div class="filter-selects">
+      <select
+        class="modern-select"
+        [(ngModel)]="categoriaFiltro"
+        (change)="filtrarProductos()"
+      >
+        <option value="">Todas las categorías</option>
+        <option *ngFor="let cat of categorias" [value]="cat.value">{{ cat.label }}</option>
+      </select>
+      <select
+        class="modern-select"
+        [(ngModel)]="estadoFiltro"
+        (change)="filtrarProductos()"
+      >
+        <option *ngFor="let estado of estadoOptions" [value]="estado.value">{{ estado.label }}</option>
+      </select>
+    </div>
+  </div>
 
-              <div class="form-group">
-                <label>Nombre *</label>
-                <input type="text" [(ngModel)]="formulario.nombre" name="nombre" required />
-              </div>
+  <!-- Data Table -->
+  <div class="data-table-container">
+    <p-table
+      [value]="productosFiltrados()"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+      responsiveLayout="scroll"
+      styleClass="modern-table responsive-table"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="col-producto">PRODUCTO</th>
+          <th class="col-sku">CÓDIGO</th>
+          <th class="col-categoria">CATEGORÍA</th>
+          <th class="col-precio">PRECIO</th>
+          <th class="col-stock">STOCK</th>
+          <th class="col-estado">ESTADO</th>
+          <th class="col-actions">ACCIONES</th>
+        </tr>
+      </ng-template>
 
-              <div class="form-group">
-                <label>Descripción</label>
-                <textarea [(ngModel)]="formulario.descripcion" name="descripcion" rows="3"></textarea>
+      <ng-template pTemplate="body" let-producto>
+        <tr class="table-row-hover">
+          <td data-label="Producto">
+            <div class="producto-info">
+              <div class="producto-avatar">
+                <i class="pi pi-box"></i>
               </div>
+              <div class="producto-details">
+                <span class="producto-name">{{ producto.name }}</span>
+                @if (producto.description) {
+                  <span class="producto-description">{{ producto.description }}</span>
+                }
+              </div>
+            </div>
+          </td>
+          <td data-label="Código">
+            <span class="sku-badge">{{ producto.sku }}</span>
+          </td>
+          <td data-label="Categoría">
+            <span class="categoria-text">{{ producto.category }}</span>
+          </td>
+          <td data-label="Precio">
+            <div class="precio-info">
+              <span class="precio-venta">S/ {{ producto.salePrice.toFixed(2) }}</span>
+              @if (producto.costPrice) {
+                <span class="precio-costo">Costo: S/ {{ producto.costPrice.toFixed(2) }}</span>
+              }
+            </div>
+          </td>
+          <td data-label="Stock">
+            <div class="stock-display">
+              <span class="stock-value" [class.low-stock]="producto.stock <= producto.minStock">
+                {{ producto.stock }}
+              </span>
+              <span class="stock-min">/ {{ producto.minStock }}</span>
+            </div>
+          </td>
+          <td data-label="Estado">
+            <div class="estado-cell">
+              <p-tag
+                [value]="producto.isActive ? 'ACTIVO' : 'INACTIVO'"
+                [severity]="producto.isActive ? 'success' : 'danger'"
+              ></p-tag>
+              @if (producto.stock <= producto.minStock) {
+                <p-tag
+                  [value]="producto.stock === 0 ? 'SIN STOCK' : 'BAJO STOCK'"
+                  [severity]="producto.stock === 0 ? 'danger' : 'warn'"
+                  styleClass="mt-1"
+                ></p-tag>
+              }
+            </div>
+          </td>
+          <td data-label="Acciones">
+            <div class="action-buttons">
+              <p-button
+                icon="pi pi-box"
+                [rounded]="true"
+                [text]="true"
+                severity="info"
+                (onClick)="ajustarStock(producto)"
+                pTooltip="Ajustar Stock"
+                tooltipPosition="top"
+              ></p-button>
+              <p-button
+                icon="pi pi-pencil"
+                [rounded]="true"
+                [text]="true"
+                severity="secondary"
+                (onClick)="editarProducto(producto)"
+                pTooltip="Editar"
+                tooltipPosition="top"
+              ></p-button>
+              <p-button
+                icon="pi pi-trash"
+                [rounded]="true"
+                [text]="true"
+                severity="danger"
+                (onClick)="eliminarProducto(producto)"
+                pTooltip="Eliminar"
+                tooltipPosition="top"
+              ></p-button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
 
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Precio de Compra *</label>
-                  <input type="number" [(ngModel)]="formulario.precioCompra" name="precioCompra" step="0.01" min="0" required />
-                </div>
-                <div class="form-group">
-                  <label>Precio de Venta *</label>
-                  <input type="number" [(ngModel)]="formulario.precio" name="precio" step="0.01" min="0" required />
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Stock Inicial *</label>
-                  <input type="number" [(ngModel)]="formulario.stock" name="stock" min="0" required />
-                </div>
-                <div class="form-group">
-                  <label>Stock Mínimo *</label>
-                  <input type="number" [(ngModel)]="formulario.stockMinimo" name="stockMinimo" min="0" required />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label class="checkbox-label">
-                  <input type="checkbox" [(ngModel)]="formulario.activo" name="activo" />
-                  <span>Producto activo</span>
-                </label>
-              </div>
-            </form>
-          </div>
-          <div class="modal-footer">
-            <button class="btn-secondary" (click)="cerrarFormulario()">Cancelar</button>
-            <button class="btn-primary" (click)="guardarProducto()">
-              {{ productoEditando ? 'Actualizar' : 'Crear' }} Producto
-            </button>
-          </div>
-        </div>
-      </div>
-    }
-  
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="7" class="empty-state">
+            <i class="pi pi-box empty-icon"></i>
+            <p class="empty-text">No se encontraron productos</p>
+            <p class="empty-subtext">Intenta ajustar tu búsqueda o agrega un nuevo producto</p>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

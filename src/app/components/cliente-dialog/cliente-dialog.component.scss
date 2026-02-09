@@ -1,0 +1,159 @@
+.dialog-container {
+  min-width: 550px;
+  max-width: 650px;
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem 1.5rem 1.25rem;
+  border-bottom: 2px solid var(--surface-border);
+  background: var(--surface-50);
+
+  i {
+    color: var(--primary-color);
+    font-size: 1.75rem;
+  }
+
+  h2 {
+    margin: 0;
+    color: var(--text-color);
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+}
+
+.dialog-content {
+  flex: 1;
+  padding: 2rem 1.5rem;
+  overflow-y: auto;
+  max-height: 70vh;
+}
+
+.form-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+
+  label {
+    font-weight: 600;
+    color: var(--text-color);
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    i {
+      color: var(--primary-color);
+      font-size: 1rem;
+    }
+  }
+
+  input, textarea, select {
+    font-size: 0.95rem;
+  }
+
+  textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--surface-border);
+    border-radius: var(--border-radius);
+    background: var(--surface-0);
+    color: var(--text-color);
+    font-family: inherit;
+    resize: vertical;
+    min-height: 80px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 0.2rem var(--primary-color-text);
+    }
+
+    &::placeholder {
+      color: var(--text-color-secondary);
+      opacity: 0.6;
+    }
+  }
+
+  select {
+    padding: 0.5rem;
+    border: 1px solid var(--surface-border);
+    border-radius: var(--border-radius);
+    background: var(--surface-0);
+    color: var(--text-color);
+    font-family: inherit;
+
+    &:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 0.2rem var(--primary-color-text);
+    }
+  }
+
+  .p-inputtext, .p-inputtextarea {
+    width: 100%;
+  }
+}
+
+.field-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.field-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface-50);
+  border-radius: var(--border-radius);
+  border: 1px solid var(--surface-border);
+  margin-top: 0.5rem;
+
+  label {
+    font-weight: 500;
+    color: var(--text-color);
+    margin: 0;
+    cursor: pointer;
+  }
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid var(--surface-border);
+  background: var(--surface-50);
+}
+
+@media (max-width: 640px) {
+  .dialog-container {
+    min-width: unset;
+    width: 100%;
+  }
+
+  .field-group {
+    grid-template-columns: 1fr;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+
+    i {
+      font-size: 1.5rem;
+    }
+  }
+}

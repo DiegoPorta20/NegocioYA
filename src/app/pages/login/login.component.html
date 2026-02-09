@@ -1,89 +1,102 @@
+<div class="login-page">
+  <!-- Left Side - Visual -->
+  <div class="login-visual">
+    <div class="visual-overlay">
+      <div class="brand-section">
+        <img src="img/logo.png" alt="NegocioYA" class="floating-logo">
+        <h1 class="brand-title">NegocioYA</h1>
+        <p class="brand-tagline">Gestión inteligente para tu negocio</p>
+      </div>
 
-    <div class="login-container">
-      <div class="login-card-wrapper">
-        <div class="login-portada">
-          <img src="img/portada.png" alt="NegocioYA Portada" class="portada-img">
-          <div class="portada-overlay">
-            <img src="img/logo.png" alt="NegocioYA" class="logo">
-            <h1>NegocioYA</h1>
-            <p>Gestión inteligente para tu negocio</p>
+      <!-- Decorative Elements -->
+      <div class="visual-decoration">
+        <div class="decoration-circle decoration-1"></div>
+        <div class="decoration-circle decoration-2"></div>
+        <div class="decoration-circle decoration-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side - Login Form -->
+  <div class="login-form-container">
+    <div class="form-wrapper">
+      <!-- Welcome Header -->
+      <div class="form-header">
+        <h2>Bienvenido de vuelta</h2>
+        <p class="subtitle">Ingresa tus credenciales para continuar</p>
+      </div>
+
+      <!-- Error Alert -->
+      @if (error()) {
+        <div class="error-alert">
+          <p-message severity="error">
+            <ng-template pTemplate="content">
+              <span>{{ error() }}</span>
+            </ng-template>
+          </p-message>
+        </div>
+      }
+
+      <!-- Login Form -->
+      <form (ngSubmit)="onSubmit()" #loginForm="ngForm" class="login-form">
+        <!-- Email Input -->
+        <div class="form-field">
+          <label for="email" class="field-label">Usuario o Email</label>
+          <div class="input-wrapper">
+            <i class="pi pi-user input-icon"></i>
+            <input
+              id="email"
+              type="text"
+              pInputText
+              class="p-inputtext w-full"
+              placeholder="Ingresa tu usuario o email"
+              [(ngModel)]="email"
+              name="email"
+              required
+              autocomplete="username"
+            />
           </div>
         </div>
 
-        <div class="login-form-section">
-          <mat-card>
-            <mat-card-content>
-              <h2>Iniciar Sesión</h2>
-              <p class="subtitle">Bienvenido de vuelta</p>
-
-              @if (error()) {
-                <div class="error-message">
-                  <mat-icon>error</mat-icon>
-                  <span>{{ error() }}</span>
-                </div>
-              }
-
-              <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-label>Usuario o Email</mat-label>
-                  <mat-icon matPrefix>person</mat-icon>
-                  <input
-                    matInput
-                    type="text"
-                    [(ngModel)]="email"
-                    name="email"
-                    required
-                    autocomplete="username"
-                  >
-                </mat-form-field>
-
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-label>Contraseña</mat-label>
-                  <mat-icon matPrefix>lock</mat-icon>
-                  <input
-                    matInput
-                    [type]="showPassword() ? 'text' : 'password'"
-                    [(ngModel)]="password"
-                    name="password"
-                    required
-                    autocomplete="current-password"
-                  >
-                  <button
-                    mat-icon-button
-                    matSuffix
-                    type="button"
-                    (click)="togglePassword()"
-                  >
-                    <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
-                  </button>
-                </mat-form-field>
-
-                <button
-                  mat-raised-button
-                  color="primary"
-                  type="submit"
-                  class="full-width login-btn"
-                  [disabled]="!loginForm.valid || loading()"
-                >
-                  @if (loading()) {
-                    <span>Iniciando sesión...</span>
-                  } @else {
-                    <span>Iniciar Sesión</span>
-                  }
-                </button>
-              </form>
-
-              <div class="demo-credentials">
-                <p><strong>Credenciales de prueba:</strong></p>
-                <p>Usuario: admin | Contraseña: admin123</p>
-              </div>
-
-              <div class="registro-link">
-                <p>¿No tienes cuenta? <a routerLink="/registro">Registra tu negocio gratis</a></p>
-              </div>
-            </mat-card-content>
-          </mat-card>
+        <!-- Password Input -->
+        <div class="form-field">
+          <label for="password" class="field-label">Contraseña</label>
+          <div class="input-wrapper">
+            <i class="pi pi-lock input-icon"></i>
+            <p-password
+              id="password"
+              [(ngModel)]="password"
+              name="password"
+              [toggleMask]="true"
+              [feedback]="false"
+              placeholder="Ingresa tu contraseña"
+              styleClass="w-full"
+              [inputStyleClass]="'w-full'"
+              required
+              autocomplete="current-password"
+            ></p-password>
+          </div>
         </div>
+
+        <!-- Submit Button -->
+        <button
+          pButton
+          pRipple
+          type="submit"
+          label="Iniciar Sesión"
+          class="p-button w-full login-btn"
+          [disabled]="!loginForm.valid || loading()"
+          [loading]="loading()"
+        ></button>
+      </form>
+
+      <!-- Register Link -->
+      <div class="form-footer">
+        <p class="register-text">
+          ¿No tienes cuenta?
+          <a routerLink="/registro" class="register-link">Registra tu negocio gratis</a>
+        </p>
       </div>
     </div>
-  
+  </div>
+</div>

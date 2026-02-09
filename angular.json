@@ -88,14 +88,61 @@
               }
             ],
             "styles": [
-              "src/styles.scss"
-            ]
-          }
-        }
+              "node_modules/primeicons/primeicons.css",
+              "node_modules/primeng/resources/themes/lara-light-blue/theme.css",
+              "node_modules/primeng/resources/primeng.min.css",
+              "
       }
     }
   },
   "cli": {
     "analytics": "88e61b26-a418-4b32-8ca2-aa571807802a"
   }
+}
+,
+"cli": {
+  "analytics": "2c4d834b-82da-44e1-87cb-0c53651872eb"
+},
+"cli": {
+  "analytics": "ac67d4d9-7b8d-4ba6-9819-c0e552db8c94"
+},
+"cli": {
+  "analytics": false
+}
+,
+"cli": {
+  "analytics": "47330835-37c6-4480-926b-35cec01ad678"
+},
+"cli": {
+  "analytics": "f67ce0de-c49f-4c6c-9218-94adcc14f929"
+},
+"cli": {
+  "analytics": false
+},
+"cli": {
+  "analytics": false
+},
+"cli": {
+  "analytics": false
+},
+"cli": {
+  "analytics": "d1e638d4-531e-43fd-bb0e-e19d37d8c394"
+},
+"cli": {
+  "analytics": "ea9bfdcf-ffdf-4ac8-bd84-269c4f3b71ef"
+},
+"cli": {
+  "analytics": "c5360340-bb18-486b-b5eb-3617f81e652c"
+},
+"cli": {
+  "analytics": "eda07bdd-001c-4b0e-a947-8850cb8fd0d6"
+},
+"cli": {
+  "analytics": "7f93544b-eb56-443a-8560-14e0b6180902"
+},
+"cli": {
+  "analytics": "dbddae08-104d-4f89-9d87-aaa1e08c6b1d"
+},
+"cli": {
+  "analytics": "0c5c5e4e-5291-4be8-96eb-65cf522549e7"
 }

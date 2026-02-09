@@ -1,6 +1,8 @@
 import { Injectable, signal } from '@angular/core';
-import { Venta, ItemVenta, MetodoPago, EstadoVenta } from '../models/venta.model';
+import { firstValueFrom, map } from 'rxjs';
+import { Venta, ItemVenta, PaymentMethod, SaleStatus, CreateSaleDto } from '../models/venta.model';
 import { ProductosService } from './productos.service';
+import { ApiService } from './api.service';
 
 @Injectable({
   providedIn: 'root'
@@ -8,27 +10,71 @@ import { ProductosService } from './productos.service';
 export class VentasService {
   private ventas = signal<Venta[]>([]);
 
-  constructor(private productosService: ProductosService) {
-    this.ventas.set(this.generarVentasMock());
+  constructor(
+    private productosService: ProductosService,
+    private apiService: ApiService
+  ) {}
+
+  /**
+   * Carga ventas desde el backend
+   * Endpoint: GET /sales?companyId=xxx&startDate=xxx&endDate=xxx&userId=xxx&clientId=xxx
+   */
+  async cargarVentas(
+    companyId: string,
+    startDate?: Date,
+    endDate?: Date,
+    userId?: string,
+    clientId?: string
+  ): Promise<void> {
+    try {
+      const params = new URLSearchParams({ companyId });
+      if (startDate) params.append('startDate', startDate.toISOString());
+      if (endDate) params.append('endDate', endDate.toISOString());
+      if (userId) params.append('userId', userId);
+      if (clientId) params.append('clientId', clientId);
+
+      const response = await firstValueFrom(
+        this.apiService.get<any>(`sales?${params.toString()}`)
+      );
+      // Manejar respuesta con o sin wrapper
+      const ventas = Array.isArray(response) ? response : (response.data || response);
+      this.ventas.set(Array.isArray(ventas) ? ventas : []);
+    } catch (error) {
+      console.error('Error cargando ventas del backend:', error);
+      this.ventas.set([]);
+      throw error;
+    }
   }
 
   getVentas() {
     return this.ventas();
   }
 
-  getVentasPorFecha(fecha: Date): Venta[] {
-    return this.ventas().filter(v => {
-      const ventaFecha = new Date(v.fecha);
-      return ventaFecha.toDateString() === fecha.toDateString();
+  /**
+   * Obtiene ventas desde el backend con filtros
+   * Endpoint: GET /sales?companyId=xxx&startDate=xxx&endDate=xxx
+   */
+  getVentasPorFecha(companyId: string, startDate: Date, endDate: Date) {
+    const params = new URLSearchParams({
+      companyId,
+      startDate: startDate.toISOString(),
+      endDate: endDate.toISOString()
     });
+    return this.apiService.get<any>(`sales?${params.toString()}`).pipe(
+      map(response => response.data || response)
+    );
   }
 
   getVentasDelDia(): Venta[] {
-    return this.getVentasPorFecha(new Date());
+    const today = new Date();
+    return this.ventas().filter(v => {
+      const ventaFecha = new Date(v.createdAt);
+      return ventaFecha.toDateString() === today.toDateString();
+    });
   }
 
   getTotalVentasDelDia(): number {
-    return this.getVentasDelDia().reduce((sum, v) => sum + v.total, 0);
+    return this.getVentasDelDia().reduce((sum, v) => sum + (v.total ?? 0), 0);
   }
 
   getNumeroVentasDelDia(): number {
@@ -38,10 +84,10 @@ export class VentasService {
   getGananciaDiaria(): number {
     const ventasHoy = this.getVentasDelDia();
     return ventasHoy.reduce((ganancia, venta) => {
-      const gananciaVenta = venta.items.reduce((sum, item) => {
-        const producto = this.productosService.getProductoPorId(item.producto.id);
+      const gananciaVenta = venta.details.reduce((sum: number, item: any) => {
+        const producto = this.productosService.getProductoPorId(item.productId);
         if (producto) {
-          const gananciaItem = (item.precioUnitario - producto.precioCompra) * item.cantidad;
+          const gananciaItem = (item.unitPrice - producto.purchasePrice) * item.quantity;
           return sum + gananciaItem;
         }
         return sum;
@@ -50,106 +96,55 @@ export class VentasService {
     }, 0);
   }
 
-  registrarVenta(venta: Venta): void {
-    // Actualizar stock de productos
-    venta.items.forEach(item => {
-      this.productosService.actualizarStock(item.producto.id, -item.cantidad);
-    });
+  /**
+   * Registra una nueva venta
+   * Endpoint: POST /sales (userId y companyId se obtienen del usuario autenticado en el backend)
+   */
+  async registrarVenta(createSaleDto: CreateSaleDto): Promise<Venta> {
+    try {
+      const response = await firstValueFrom(
+        this.apiService.post<any>('sales', createSaleDto)
+      );
+      // Manejar respuesta con o sin wrapper
+      const nuevaVenta = response.data || response;
+      this.ventas.update(ventas => [nuevaVenta, ...ventas]);
 
-    this.ventas.update(ventas => [venta, ...ventas]);
-  }
-
-  cancelarVenta(id: string): void {
-    const venta = this.ventas().find(v => v.id === id);
-    if (venta) {
-      // Devolver stock
-      venta.items.forEach(item => {
-        this.productosService.actualizarStock(item.producto.id, item.cantidad);
+      // Actualizar stock de productos localmente
+      createSaleDto.details.forEach((item) => {
+        this.productosService.actualizarStock(item.productId, -item.quantity);
       });
 
-      this.ventas.update(ventas =>
-        ventas.map(v => v.id === id ? { ...v, estado: EstadoVenta.CANCELADA } : v)
-      );
+      return nuevaVenta;
+    } catch (error) {
+      console.error('Error registrando venta:', error);
+      throw error;
     }
   }
 
-  private generarVentasMock(): Venta[] {
-    const hoy = new Date();
-    const productos = this.productosService.getProductos();
+  /**
+   * Cancela una venta existente
+   * Endpoint: POST /sales/:id/cancel
+   */
+  async cancelarVenta(id: string): Promise<void> {
+    const venta = this.ventas().find(v => v.id === id);
+    if (venta) {
+      try {
+        await firstValueFrom(
+          this.apiService.post<Venta>(`sales/${id}/cancel`, {})
+        );
 
-    return [
-      {
-        id: 'V001',
-        empresaId: '1',
-        numero: 'V-2026-001',
-        fecha: hoy,
-        items: [
-          {
-            producto: productos[0],
-            cantidad: 2,
-            precioUnitario: 5.50,
-            subtotal: 11.00
-          },
-          {
-            producto: productos[3],
-            cantidad: 1,
-            precioUnitario: 6.50,
-            subtotal: 6.50
-          }
-        ],
-        subtotal: 17.50,
-        descuento: 0,
-        total: 17.50,
-        metodoPago: MetodoPago.EFECTIVO,
-        vendedor: 'Usuario',
-        estado: EstadoVenta.COMPLETADA
-      },
-      {
-        id: 'V002',
-        empresaId: '1',
-        numero: 'V-2026-002',
-        fecha: hoy,
-        items: [
-          {
-            producto: productos[1],
-            cantidad: 3,
-            precioUnitario: 4.20,
-            subtotal: 12.60
-          }
-        ],
-        subtotal: 12.60,
-        descuento: 0,
-        total: 12.60,
-        metodoPago: MetodoPago.TARJETA,
-        vendedor: 'Usuario',
-        estado: EstadoVenta.COMPLETADA
-      },
-      {
-        id: 'V003',
-        empresaId: '1',
-        numero: 'V-2026-003',
-        fecha: hoy,
-        items: [
-          {
-            producto: productos[4],
-            cantidad: 1,
-            precioUnitario: 18.90,
-            subtotal: 18.90
-          },
-          {
-            producto: productos[2],
-            cantidad: 2,
-            precioUnitario: 12.90,
-            subtotal: 25.80
-          }
-        ],
-        subtotal: 44.70,
-        descuento: 4.70,
-        total: 40.00,
-        metodoPago: MetodoPago.EFECTIVO,
-        vendedor: 'Usuario',
-        estado: EstadoVenta.COMPLETADA
+        // Devolver stock localmente
+        venta.details.forEach((item: any) => {
+          this.productosService.actualizarStock(item.productId, item.quantity);
+        });
+
+        this.ventas.update(ventas =>
+          ventas.map(v => v.id === id ? { ...v, status: SaleStatus.CANCELLED } : v)
+        );
+      } catch (error) {
+        console.error('Error cancelando venta:', error);
+        throw error;
       }
-    ];
+    }
   }
 }

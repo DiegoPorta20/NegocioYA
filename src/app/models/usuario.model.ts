@@ -1,15 +1,40 @@
+// Modelo de Usuario - Matches backend User entity
 export interface Usuario {
   id: string;
-  nombre: string;
   email: string;
-  rol: 'admin' | 'vendedor' | 'cajero' | 'gerente';
-  empresaId: string; // Empresa a la que pertenece
-  activo: boolean;
-  avatar?: string;
-  telefono?: string;
-  fechaCreacion: Date;
+  fullName: string; // Matches backend
+  roleId: string; // Matches backend
+  roleName?: string; // Nombre del rol desde backend (ADMIN, CASHIER, etc.)
+  companyId: string; // Matches backend
+  isActive: boolean; // Matches backend
+  createdAt: Date; // Matches backend
+  updatedAt: Date; // Matches backend
+  role?: {
+    id: string;
+    name: string;
+    displayName: string;
+  };
 }
 
+// DTO para crear usuario
+export interface CreateUserDto {
+  email: string;
+  fullName: string;
+  password: string;
+  roleId: string;
+  companyId: string;
+}
+
+// DTO para actualizar usuario
+export interface UpdateUserDto {
+  email?: string;
+  fullName?: string;
+  password?: string;
+  roleId?: string;
+  isActive?: boolean;
+}
+
+// Legacy compatibility
 export interface UsuarioLogin {
   email: string;
   password: string;

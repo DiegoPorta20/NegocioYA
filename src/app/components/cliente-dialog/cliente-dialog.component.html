@@ -1,0 +1,93 @@
+<div class="dialog-container">
+  <div class="dialog-header">
+    <i class="pi pi-user-plus"></i>
+    <h2>{{ data.mode === 'create' ? 'Nuevo Cliente' : 'Editar Cliente' }}</h2>
+  </div>
+
+  <div class="dialog-content">
+    <div class="form-wrapper">
+      <div class="field">
+        <label for="fullName">Nombre Completo *</label>
+        <span class="p-input-icon-left w-full">
+          <i class="pi pi-user"></i>
+          <input
+            pInputText
+            id="fullName"
+            [(ngModel)]="formData.fullName"
+            placeholder="Ej: Juan Pérez García"
+            class="w-full"
+            required>
+        </span>
+      </div>
+
+      <div class="field-group">
+        <div class="field">
+          <label for="documentNumber">Documento *</label>
+          <span class="p-input-icon-left w-full">
+            <i class="pi pi-id-card"></i>
+            <input
+              pInputText
+              id="documentNumber"
+              [(ngModel)]="formData.documentNumber"
+              placeholder="DNI/RUC"
+              class="w-full"
+              required>
+          </span>
+        </div>
+
+        <div class="field">
+          <label for="phone">Teléfono *</label>
+          <span class="p-input-icon-left w-full">
+            <i class="pi pi-phone"></i>
+            <input
+              pInputText
+              id="phone"
+              type="tel"
+              [(ngModel)]="formData.phone"
+              placeholder="999 999 999"
+              class="w-full"
+              required>
+          </span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="address">
+          <i class="pi pi-map-marker"></i>
+          Dirección
+        </label>
+        <textarea
+          class="p-inputtextarea"
+          id="address"
+          [(ngModel)]="formData.address"
+          rows="3"
+          placeholder="Dirección completa (opcional)"></textarea>
+      </div>
+
+      <div class="field-checkbox">
+        <p-checkbox
+          [(ngModel)]="formData.isActive"
+          [binary]="true"
+          inputId="isActive">
+        </p-checkbox>
+        <label for="isActive">Cliente Activo</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog-actions">
+    <p-button
+      label="Cancelar"
+      icon="pi pi-times"
+      [outlined]="true"
+      severity="secondary"
+      (onClick)="onCancel()">
+    </p-button>
+    <p-button
+      [label]="data.mode === 'create' ? 'Crear Cliente' : 'Guardar'"
+      [icon]="data.mode === 'create' ? 'pi pi-check' : 'pi pi-save'"
+      (onClick)="onSave()"
+      [disabled]="!isValid()">
+    </p-button>
+  </div>
+</div>

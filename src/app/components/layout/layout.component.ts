@@ -4,11 +4,14 @@ import { RouterLink, RouterLinkActive, Router, RouterOutlet, NavigationEnd } fro
 import { AuthService } from '../../services/auth.service';
 import { EmpresaService } from '../../services/empresa.service';
 import { filter, map } from 'rxjs/operators';
+import { TooltipModule } from 'primeng/tooltip';
+import { ButtonModule } from 'primeng/button';
+import { RippleModule } from 'primeng/ripple';
 
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet, TooltipModule, ButtonModule, RippleModule],
   templateUrl: './layout.component.html',
   styleUrls: ['./layout.component.scss']
 })
@@ -89,13 +92,13 @@ export class LayoutComponent implements OnInit {
 
   getInitials(): string {
     const user = this.currentUser;
-    if (!user?.nombre) return 'U';
+    if (!user?.fullName) return 'U';
 
-    const names = user.nombre.split(' ');
+    const names = user.fullName.split(' ');
     if (names.length >= 2) {
       return `${names[0][0]}${names[1][0]}`.toUpperCase();
     }
-    return user.nombre.substring(0, 2).toUpperCase();
+    return user.fullName.substring(0, 2).toUpperCase();
   }
 
   logout(): void {

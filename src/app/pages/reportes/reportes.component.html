@@ -1,126 +1,228 @@
+<div class="reportes-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Reportes y Análisis</h1>
+      <span class="page-subtitle">Análisis detallado de tu negocio</span>
+    </div>
+    <div class="header-actions">
+      <p-button label="Exportar PDF" icon="pi pi-file-pdf" severity="secondary" [outlined]="true"></p-button>
+      <p-button label="Actualizar" icon="pi pi-refresh" (onClick)="cargarDatos()"></p-button>
+    </div>
+  </div>
 
-    <div class="reportes-container">
-      <h2>📊 Reportes y Estadísticas</h2>
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="loading-state">
+      <p>Cargando reportes...</p>
+    </div>
+  }
 
-      <!-- Resumen General -->
-      <div class="resumen-grid">
-        <div class="resumen-card">
-          <div class="resumen-icon">💰</div>
-          <div class="resumen-info">
-            <div class="resumen-label">Ventas Totales</div>
-            <div class="resumen-value">S/ {{ ventasTotales().toFixed(2) }}</div>
+  <!-- Error State -->
+  @if (error()) {
+    <div class="error-state">
+      <p-card>
+        <div class="flex align-items-center justify-content-between">
+          <div class="flex align-items-center gap-3">
+            <i class="pi pi-exclamation-triangle text-3xl text-red-500"></i>
+            <div>
+              <h4 class="m-0">{{ error() }}</h4>
+              <p class="m-0 text-sm">Intenta recargar los datos</p>
+            </div>
           </div>
+          <p-button label="Reintentar" icon="pi pi-refresh" (onClick)="cargarDatos()"></p-button>
         </div>
+      </p-card>
+    </div>
+  }
 
-        <div class="resumen-card">
-          <div class="resumen-icon">🛒</div>
-          <div class="resumen-info">
-            <div class="resumen-label">Total de Ventas</div>
-            <div class="resumen-value">{{ numeroVentas() }}</div>
-          </div>
+  <!-- Report Content -->
+  @if (!loading() && !error() && salesReport()) {
+    <!-- KPI Summary Cards -->
+    <div class="kpi-summary">
+      <div class="kpi-card">
+        <div class="kpi-icon purple">
+          <i class="pi pi-dollar"></i>
         </div>
-
-        <div class="resumen-card">
-          <div class="resumen-icon">📈</div>
-          <div class="resumen-info">
-            <div class="resumen-label">Ticket Promedio</div>
-            <div class="resumen-value">S/ {{ ticketPromedio().toFixed(2) }}</div>
-          </div>
-        </div>
-
-        <div class="resumen-card">
-          <div class="resumen-icon">📦</div>
-          <div class="resumen-info">
-            <div class="resumen-label">Productos Vendidos</div>
-            <div class="resumen-value">{{ productosVendidos() }}</div>
-          </div>
+        <div class="kpi-content">
+          <span class="kpi-label">INGRESOS TOTALES</span>
+          <div class="kpi-value">S/ {{ (salesReport()!.totalRevenue ?? 0).toFixed(2) }}</div>
         </div>
       </div>
 
-      <!-- Ventas Recientes -->
-      <div class="card mt-4">
-        <div class="card-header">
-          <h3>📋 Historial de Ventas</h3>
+      <div class="kpi-card">
+        <div class="kpi-icon pink">
+          <i class="pi pi-shopping-cart"></i>
         </div>
-        <div class="card-body">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Número</th>
-                <th>Fecha</th>
-                <th>Cliente</th>
-                <th>Items</th>
-                <th>Método de Pago</th>
-                <th>Total</th>
-                <th>Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (venta of ventas(); track venta.id) {
-                <tr>
-                  <td><strong>{{ venta.numero }}</strong></td>
-                  <td>{{ formatearFecha(venta.fecha) }}</td>
-                  <td>{{ venta.cliente ? venta.cliente.nombre + ' ' + venta.cliente.apellido : 'Sin cliente' }}</td>
-                  <td>{{ venta.items.length }}</td>
-                  <td>
-                    <span class="metodo-badge">{{ venta.metodoPago }}</span>
-                  </td>
-                  <td class="total-cell">S/ {{ venta.total.toFixed(2) }}</td>
-                  <td>
-                    <span class="badge badge-success">{{ venta.estado }}</span>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+        <div class="kpi-content">
+          <span class="kpi-label">TOTAL VENTAS</span>
+          <div class="kpi-value">{{ salesReport()!.totalSales ?? 0 }}</div>
         </div>
       </div>
 
-      <!-- Productos Más Vendidos -->
-      <div class="stats-grid">
-        <div class="card">
-          <div class="card-header">
-            <h3>🏆 Productos Más Vendidos</h3>
-          </div>
-          <div class="card-body">
-            <div class="ranking-list">
-              @for (producto of productosMasVendidos(); track $index) {
-                <div class="ranking-item">
-                  <div class="ranking-numero">{{ $index + 1 }}</div>
-                  <div class="ranking-info">
-                    <div class="ranking-nombre">{{ producto.nombre }}</div>
-                    <div class="ranking-cantidad">{{ producto.cantidadVendida }} unidades</div>
-                  </div>
-                  <div class="ranking-total">S/ {{ producto.totalVentas.toFixed(2) }}</div>
-                </div>
-              }
-            </div>
-          </div>
+      <div class="kpi-card">
+        <div class="kpi-icon cyan">
+          <i class="pi pi-chart-line"></i>
         </div>
+        <div class="kpi-content">
+          <span class="kpi-label">GANANCIA TOTAL</span>
+          <div class="kpi-value">S/ {{ (salesReport()!.totalProfit ?? 0).toFixed(2) }}</div>
+        </div>
+      </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h3>⚠️ Productos con Stock Bajo</h3>
-          </div>
-          <div class="card-body">
-            <div class="stock-list">
-              @for (producto of productosStockBajo(); track producto.id) {
-                <div class="stock-item-report">
-                  <div class="stock-info-report">
-                    <div class="stock-nombre">{{ producto.nombre }}</div>
-                    <div class="stock-codigo">{{ producto.codigo }}</div>
-                  </div>
-                  <div class="stock-cantidad" 
-                    [class.critico]="producto.stock < producto.stockMinimo / 2">
-                    {{ producto.stock }} / {{ producto.stockMinimo }}
-                  </div>
-                </div>
-              } @empty {
-                <p class="empty-state">✅ Todos los productos tienen stock suficiente</p>
-              }
-            </div>
+      <div class="kpi-card">
+        <div class="kpi-icon orange">
+          <i class="pi pi-percentage"></i>
+        </div>
+        <div class="kpi-content">
+          <span class="kpi-label">TICKET PROMEDIO</span>
+          <div class="kpi-value">
+            S/ {{ ((salesReport()!.totalSales ?? 0) > 0 ? (salesReport()!.totalRevenue ?? 0) / (salesReport()!.totalSales ?? 1) : 0).toFixed(2) }}
           </div>
         </div>
       </div>
     </div>
-  
+
+    <!-- Charts Grid -->
+    <div class="charts-grid">
+      <!-- Sales Trend Chart -->
+      <div class="chart-card large">
+        <p-card>
+          <ng-template pTemplate="header">
+            <div class="chart-header">
+              <div>
+                <h3 class="chart-title">Tendencia de Ventas</h3>
+                <p class="chart-subtitle">Últimos 30 días</p>
+              </div>
+              <p-button label="Ver Detalle" [text]="true" size="small" icon="pi pi-arrow-right" iconPos="right"></p-button>
+            </div>
+          </ng-template>
+          @if (salesTrendData()) {
+            <div class="chart-wrapper">
+              <p-chart type="line" [data]="salesTrendData()!" [options]="lineChartOptions"></p-chart>
+            </div>
+          }
+        </p-card>
+      </div>
+
+      <!-- Top Products Doughnut -->
+      <div class="chart-card">
+        <p-card>
+          <ng-template pTemplate="header">
+            <div class="chart-header">
+              <div>
+                <h3 class="chart-title">Top 5 Productos</h3>
+                <p class="chart-subtitle">Por ingresos</p>
+              </div>
+            </div>
+          </ng-template>
+          @if (productSalesData()) {
+            <div class="chart-wrapper">
+              <p-chart type="doughnut" [data]="productSalesData()!" [options]="doughnutChartOptions"></p-chart>
+            </div>
+          }
+        </p-card>
+      </div>
+
+      <!-- Category Distribution -->
+      <div class="chart-card">
+        <p-card>
+          <ng-template pTemplate="header">
+            <div class="chart-header">
+              <div>
+                <h3 class="chart-title">Distribución por Categoría</h3>
+                <p class="chart-subtitle">Ingresos</p>
+              </div>
+            </div>
+          </ng-template>
+          @if (categoryDistributionData()) {
+            <div class="chart-wrapper">
+              <p-chart type="doughnut" [data]="categoryDistributionData()!" [options]="doughnutChartOptions"></p-chart>
+            </div>
+          }
+        </p-card>
+      </div>
+    </div>
+
+    <!-- Data Tables Section -->
+    <div class="tables-section">
+      <!-- Top Products Table -->
+      <div class="table-card">
+        <p-card>
+          <ng-template pTemplate="header">
+            <div class="table-header">
+              <h3 class="table-title">Productos Más Vendidos</h3>
+              <span class="table-count">Top 10</span>
+            </div>
+          </ng-template>
+          <div class="products-list">
+            @for (producto of salesReport()!.topProducts; track $index) {
+              <div class="product-row">
+                <div class="product-rank">{{ $index + 1 }}</div>
+                <div class="product-info">
+                  <span class="product-name">{{ producto.productName }}</span>
+                  <span class="product-quantity">{{ producto.quantity ?? 0 }} unidades</span>
+                </div>
+                <div class="product-revenue">
+                  <span class="revenue-label">Ingresos</span>
+                  <span class="revenue-value">S/ {{ (producto.revenue ?? 0).toFixed(2) }}</span>
+                </div>
+              </div>
+            } @empty {
+              <div class="empty-state">
+                <i class="pi pi-inbox empty-icon"></i>
+                <p class="empty-text">No hay productos vendidos en este período</p>
+              </div>
+            }
+          </div>
+        </p-card>
+      </div>
+
+      <!-- Low Stock Alert -->
+      <div class="table-card">
+        <p-card>
+          <ng-template pTemplate="header">
+            <div class="table-header">
+              <h3 class="table-title">Alertas de Stock</h3>
+              <p-tag [value]="productosStockBajo().length.toString()" severity="warn"></p-tag>
+            </div>
+          </ng-template>
+          <div class="stock-list">
+            @for (producto of productosStockBajo(); track producto.id) {
+              <div class="stock-row">
+                <div class="stock-info">
+                  <div class="stock-avatar warning">
+                    <i class="pi pi-exclamation-triangle"></i>
+                  </div>
+                  <div class="stock-details">
+                    <span class="stock-name">{{ producto.name }}</span>
+                    <span class="stock-sku">{{ producto.sku }}</span>
+                  </div>
+                </div>
+                <div class="stock-status">
+                  <div class="stock-values">
+                    <span class="current-stock" [class.critical]="producto.stock < producto.minStock / 2">
+                      {{ producto.stock }}
+                    </span>
+                    <span class="stock-separator">/</span>
+                    <span class="min-stock">{{ producto.minStock }}</span>
+                  </div>
+                  <p-tag
+                    [value]="producto.stock === 0 ? 'SIN STOCK' : 'BAJO'"
+                    [severity]="producto.stock === 0 ? 'danger' : 'warn'"
+                    styleClass="stock-tag"
+                  ></p-tag>
+                </div>
+              </div>
+            } @empty {
+              <div class="empty-state">
+                <i class="pi pi-check-circle empty-icon success"></i>
+                <p class="empty-text">Todos los productos tienen stock suficiente</p>
+              </div>
+            }
+          </div>
+        </p-card>
+      </div>
+    </div>
+  }
+</div>

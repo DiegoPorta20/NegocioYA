@@ -116,7 +116,7 @@
     }
 
     input:checked + .slider {
-      background-color: var(--color-accent);
+      background-color: var(--brand-primary);
     }
 
     input:checked + .slider:before {
@@ -149,4 +149,4 @@
         grid-template-columns: 1fr;
       }
     }
-  
+

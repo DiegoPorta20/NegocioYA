@@ -1,101 +1,124 @@
-<div class="layout">
-  <!-- Sidebar Desktop/Tablet -->
-  <aside class="sidebar" [class.collapsed]="!sidebarOpen()">
-    <div class="sidebar-header">
-      <div class="logo">
-        <img src="img/logo.png" alt="NegocioYA" class="logo-img">
+<div class="apollo-layout">
+  <!-- Modern Sidebar -->
+  <aside class="apollo-sidebar" [class.collapsed]="!sidebarOpen()">
+    <!-- Logo Header -->
+    <div class="sidebar-brand">
+      <div class="brand-content">
+        <img src="img/logo.png" alt="NegocioYA" class="brand-logo">
         @if (sidebarOpen()) {
-          <div class="logo-content">
+          <div class="brand-text">
             @if (empresaActual) {
-              <span class="empresa-nombre">{{ empresaActual.nombre }}</span>
+              <h3>{{ empresaActual.name }}</h3>
             } @else {
-              <span class="logo-text">NegocioYA</span>
+              <h3>NegocioYA</h3>
             }
           </div>
         }
       </div>
     </div>
 
-    <nav class="nav">
-      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item" (click)="closeMobileSidebar()">
-        <span class="material-icons">dashboard</span>
-        <span class="nav-label">Dashboard</span>
-      </a>
-      <a routerLink="/ventas" routerLinkActive="active" class="nav-item" (click)="closeMobileSidebar()">
-        <span class="material-icons">point_of_sale</span>
-        <span class="nav-label">Ventas</span>
-      </a>
-      <a routerLink="/productos" routerLinkActive="active" class="nav-item" (click)="closeMobileSidebar()">
-        <span class="material-icons">inventory_2</span>
-        <span class="nav-label">Productos</span>
-      </a>
-      <a routerLink="/inventario" routerLinkActive="active" class="nav-item" (click)="closeMobileSidebar()">
-        <span class="material-icons">warehouse</span>
-        <span class="nav-label">Inventario</span>
-      </a>
-      <a routerLink="/clientes" routerLinkActive="active" class="nav-item" (click)="closeMobileSidebar()">
-        <span class="material-icons">people</span>
-        <span class="nav-label">Clientes</span>
-      </a>
-      <a routerLink="/reportes" routerLinkActive="active" class="nav-item" (click)="closeMobileSidebar()">
-        <span class="material-icons">assessment</span>
-        <span class="nav-label">Reportes</span>
-      </a>
-      <a routerLink="/configuracion" routerLinkActive="active" class="nav-item" (click)="closeMobileSidebar()">
-        <span class="material-icons">settings</span>
-        <span class="nav-label">Configuración</span>
-      </a>
+    <!-- Navigation Menu -->
+    <nav class="sidebar-nav">
+      <!-- Dashboards Section -->
+      <div class="nav-section">
+        <span class="section-label" *ngIf="sidebarOpen()">DASHBOARDS</span>
+        <a routerLink="/dashboard" routerLinkActive="active" class="nav-link" [pTooltip]="!sidebarOpen() ? 'Dashboard' : ''" tooltipPosition="right">
+          <i class="pi pi-th-large"></i>
+          <span class="link-text">Dashboard</span>
+        </a>
+      </div>
+
+      <!-- Operations Section -->
+      <div class="nav-section">
+        <span class="section-label" *ngIf="sidebarOpen()">OPERACIONES</span>
+        <a routerLink="/ventas" routerLinkActive="active" class="nav-link" [pTooltip]="!sidebarOpen() ? 'Ventas' : ''" tooltipPosition="right">
+          <i class="pi pi-shopping-cart"></i>
+          <span class="link-text">Ventas</span>
+        </a>
+        <a routerLink="/productos" routerLinkActive="active" class="nav-link" [pTooltip]="!sidebarOpen() ? 'Productos' : ''" tooltipPosition="right">
+          <i class="pi pi-box"></i>
+          <span class="link-text">Productos</span>
+        </a>
+        <a routerLink="/inventario" routerLinkActive="active" class="nav-link" [pTooltip]="!sidebarOpen() ? 'Inventario' : ''" tooltipPosition="right">
+          <i class="pi pi-database"></i>
+          <span class="link-text">Inventario</span>
+        </a>
+        <a routerLink="/clientes" routerLinkActive="active" class="nav-link" [pTooltip]="!sidebarOpen() ? 'Clientes' : ''" tooltipPosition="right">
+          <i class="pi pi-users"></i>
+          <span class="link-text">Clientes</span>
+        </a>
+      </div>
+
+      <!-- Analytics Section -->
+      <div class="nav-section">
+        <span class="section-label" *ngIf="sidebarOpen()">ANALÍTICA</span>
+        <a routerLink="/reportes" routerLinkActive="active" class="nav-link" [pTooltip]="!sidebarOpen() ? 'Reportes' : ''" tooltipPosition="right">
+          <i class="pi pi-chart-bar"></i>
+          <span class="link-text">Reportes</span>
+        </a>
+      </div>
+
+      <!-- Settings Section -->
+      <div class="nav-section">
+        <span class="section-label" *ngIf="sidebarOpen()">SISTEMA</span>
+        <a routerLink="/configuracion" routerLinkActive="active" class="nav-link" [pTooltip]="!sidebarOpen() ? 'Configuración' : ''" tooltipPosition="right">
+          <i class="pi pi-cog"></i>
+          <span class="link-text">Configuración</span>
+        </a>
+      </div>
     </nav>
 
+    <!-- Sidebar Footer -->
     <div class="sidebar-footer">
-      <button class="nav-item logout-btn" (click)="logout()">
-        <span class="material-icons">logout</span>
-        <span class="nav-label">Cerrar Sesión</span>
+      <button class="nav-link logout-link" (click)="logout()" [pTooltip]="!sidebarOpen() ? 'Cerrar Sesión' : ''" tooltipPosition="right">
+        <i class="pi pi-sign-out"></i>
+        <span class="link-text">Cerrar Sesión</span>
       </button>
     </div>
   </aside>
 
-  <!-- Overlay para mobile -->
+  <!-- Mobile Overlay -->
   @if (sidebarOpen() && isMobile()) {
-    <div class="sidebar-overlay" (click)="closeMobileSidebar()"></div>
+    <div class="mobile-overlay" (click)="closeMobileSidebar()"></div>
   }
 
-  <!-- Main Content -->
-  <main class="main-content">
-    <header class="header">
-      <button class="menu-toggle" (click)="toggleSidebar()">
-        <span class="material-icons">menu</span>
-      </button>
-      <h1 class="page-title">{{ pageTitle() }}</h1>
-      <div class="header-actions">
+  <!-- Main Content Area -->
+  <div class="apollo-main" [class.sidebar-collapsed]="!sidebarOpen()">
+    <!-- Top Header Bar -->
+    <header class="apollo-header">
+      <div class="header-left">
+        <button class="menu-btn" (click)="toggleSidebar()" pButton pRipple icon="pi pi-bars" class="p-button-text p-button-rounded"></button>
+        <h1 class="page-title">{{ pageTitle() }}</h1>
+      </div>
+
+      <div class="header-right">
+        <!-- Search Bar -->
+        <div class="header-search">
+          <i class="pi pi-search"></i>
+          <input type="text" placeholder="Search" class="search-input">
+        </div>
+
+        <!-- Notification Button -->
+        <button pButton pRipple icon="pi pi-bell" class="p-button-text p-button-rounded notification-btn">
+          <span class="notification-badge">3</span>
+        </button>
+
+        <!-- User Profile -->
         @if (currentUser) {
-          <div class="user-info">
-            <span class="user-avatar">{{ getInitials() }}</span>
-            <span class="user-name">{{ currentUser.nombre || 'Usuario' }}</span>
+          <div class="user-profile">
+            <div class="avatar">{{ getInitials() }}</div>
+            <div class="user-info" *ngIf="!isMobile()">
+              <span class="user-name">{{ currentUser.fullName || 'Usuario' }}</span>
+              <span class="user-role">{{ currentUser.role || 'Admin' }}</span>
+            </div>
           </div>
         }
       </div>
     </header>
 
-    <div class="content">
+    <!-- Content -->
+    <div class="apollo-content">
       <router-outlet></router-outlet>
-  <!-- Bottom Navigation Mobile -->
-  <nav class="bottom-nav">
-    <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
-      <span class="material-icons">home</span>
-      <span>Inicio</span>
-    </a>
-    <a routerLink="/ventas" routerLinkActive="active" class="nav-item">
-      <span class="material-icons">point_of_sale</span>
-      <span>Vender</span>
-    </a>
-    <a routerLink="/productos" routerLinkActive="active" class="nav-item">
-      <span class="material-icons">inventory_2</span>
-      <span>Productos</span>
-    </a>
-    <a routerLink="/clientes" routerLinkActive="active" class="nav-item">
-      <span class="material-icons">more_horiz</span>
-      <span>Más</span>
-    </a>
-  </nav>
+    </div>
+  </div>
 </div>

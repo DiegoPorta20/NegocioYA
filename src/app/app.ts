@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { DialogManagerService } from './services/dialog-manager.service';
 
 @Component({
   selector: 'app-root',
@@ -7,5 +8,7 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App {}
+export class App {
+  constructor(private dialogManager: DialogManagerService) {}
+}
 

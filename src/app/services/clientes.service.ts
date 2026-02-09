@@ -1,11 +1,38 @@
 import { Injectable, signal } from '@angular/core';
-import { Cliente, TipoDocumento } from '../models/cliente.model';
+import { firstValueFrom } from 'rxjs';
+import { Cliente, CreateClientDto } from '../models/cliente.model';
+import { ApiService } from './api.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ClientesService {
-  private clientes = signal<Cliente[]>(this.generarClientesMock());
+  private clientes = signal<Cliente[]>([]);
+
+  constructor(private apiService: ApiService) {}
+
+  /**
+   * Carga clientes desde el backend
+   * Endpoint: GET /clients?companyId=xxx&search=xxx
+   */
+  async cargarClientes(companyId: string, search?: string): Promise<void> {
+    try {
+      const params = new URLSearchParams({ companyId });
+      if (search) {
+        params.append('search', search);
+      }
+      const response = await firstValueFrom(
+        this.apiService.get<any>(`clients?${params.toString()}`)
+      );
+      // Manejar respuesta con o sin wrapper
+      const clientes = Array.isArray(response) ? response : (response.data || response);
+      this.clientes.set(Array.isArray(clientes) ? clientes : []);
+    } catch (error) {
+      console.error('Error cargando clientes del backend:', error);
+      this.clientes.set([]);
+      throw error;
+    }
+  }
 
   getClientes() {
     return this.clientes();
@@ -15,82 +42,79 @@ export class ClientesService {
     return this.clientes().find(c => c.id === id);
   }
 
-  agregarCliente(cliente: Cliente): void {
-    this.clientes.update(clientes => [...clientes, cliente]);
+  /**
+   * Agrega un nuevo cliente
+   * Endpoint: POST /clients (companyId se obtiene del usuario autenticado en el backend)
+   */
+  async agregarCliente(formData: CreateClientDto, companyId: string): Promise<void> {
+    try {
+      const dto: CreateClientDto = {
+        fullName: formData.fullName,
+        documentNumber: formData.documentNumber,
+        phone: formData.phone,
+        address: formData.address,
+        isActive: formData.isActive !== undefined ? formData.isActive : true
+      };
+      const nuevoCliente = await firstValueFrom(
+        this.apiService.post<Cliente>('clients', dto)
+      );
+      this.clientes.update(clientes => [...clientes, nuevoCliente]);
+    } catch (error) {
+      console.error('Error agregando cliente:', error);
+      throw error;
+    }
   }
 
-  actualizarCliente(id: string, clienteActualizado: Partial<Cliente>): void {
-    this.clientes.update(clientes =>
-      clientes.map(c => c.id === id ? { ...c, ...clienteActualizado } : c)
-    );
+  async actualizarCliente(id: string, formData: CreateClientDto): Promise<void> {
+    try {
+      // Solo enviar campos editables, sin campos de auditoría
+      const dto: CreateClientDto = {
+        fullName: formData.fullName,
+        documentNumber: formData.documentNumber,
+        phone: formData.phone,
+        address: formData.address,
+        isActive: formData.isActive
+      };
+      const clienteUpdate = await firstValueFrom(
+        this.apiService.patch<Cliente>(`clients/${id}`, dto)
+      );
+      this.clientes.update((clientes: Cliente[]) =>
+        clientes.map(c => c.id === id ? clienteUpdate : c)
+      );
+    } catch (error) {
+      console.error('Error actualizando cliente:', error);
+      throw error;
+    }
   }
 
-  eliminarCliente(id: string): void {
-    this.clientes.update(clientes => clientes.filter(c => c.id !== id));
+  async eliminarCliente(id: string): Promise<void> {
+    try {
+      await firstValueFrom(this.apiService.delete(`clients/${id}`));
+      this.clientes.update(clientes => clientes.filter(c => c.id !== id));
+    } catch (error) {
+      console.error('Error eliminando cliente:', error);
+      throw error;
+    }
   }
 
+  /**
+   * Busca clientes localmente en el signal
+   */
   buscarClientes(termino: string): Cliente[] {
     const terminoLower = termino.toLowerCase();
     return this.clientes().filter(c =>
-      c.nombre.toLowerCase().includes(terminoLower) ||
-      c.apellido.toLowerCase().includes(terminoLower) ||
-      c.telefono.includes(termino) ||
-      c.documento?.includes(termino)
+      c.fullName.toLowerCase().includes(terminoLower) ||
+      (c.phone && c.phone.includes(termino)) ||
+      (c.documentNumber && c.documentNumber.includes(termino))
     );
   }
 
-  private generarClientesMock(): Cliente[] {
-    return [
-      {
-        id: '1',
-        empresaId: '1',
-        nombre: 'Juan',
-        apellido: 'Pérez García',
-        email: 'juan.perez@email.com',
-        telefono: '987654321',
-        direccion: 'Av. Principal 123, Lima',
-        documento: '12345678',
-        tipoDocumento: TipoDocumento.DNI,
-        fechaRegistro: new Date('2024-01-10'),
-        activo: true
-      },
-      {
-        id: '2',
-        empresaId: '1',
-        nombre: 'María',
-        apellido: 'González López',
-        email: 'maria.gonzalez@email.com',
-        telefono: '912345678',
-        direccion: 'Jr. Los Olivos 456, Lima',
-        documento: '87654321',
-        tipoDocumento: TipoDocumento.DNI,
-        fechaRegistro: new Date('2024-01-15'),
-        activo: true
-      },
-      {
-        id: '3',
-        empresaId: '1',
-        nombre: 'Carlos',
-        apellido: 'Rodríguez Silva',
-        telefono: '998877665',
-        direccion: 'Calle Las Flores 789, Lima',
-        documento: '45678912',
-        tipoDocumento: TipoDocumento.DNI,
-        fechaRegistro: new Date('2024-01-20'),
-        activo: true
-      },
-      {
-        id: '4',
-        empresaId: '1',
-        nombre: 'Ana',
-        apellido: 'Martínez Rojas',
-        email: 'ana.martinez@email.com',
-        telefono: '965432187',
-        documento: '20123456789',
-        tipoDocumento: TipoDocumento.RUC,
-        fechaRegistro: new Date('2024-01-25'),
-        activo: true
-      }
-    ];
+  /**
+   * Busca clientes desde el backend
+   * Endpoint: GET /clients?companyId=xxx&search=xxx
+   */
+  buscarClientesFromBackend(companyId: string, search: string) {
+    const params = new URLSearchParams({ companyId, search });
+    return this.apiService.get<Cliente[]>(`clients?${params.toString()}`);
   }
 }

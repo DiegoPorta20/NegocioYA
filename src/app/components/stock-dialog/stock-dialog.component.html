@@ -1,0 +1,162 @@
+<div class="dialog-container">
+  <div class="dialog-header">
+    <h2>Ajustar Stock</h2>
+    <p>Gestiona el inventario del producto</p>
+  </div>
+
+  <div class="dialog-content">
+    <!-- Información del Producto -->
+    <div class="product-info">
+      <div class="product-header">
+        <i class="pi pi-box product-icon"></i>
+        <div class="product-details">
+          <h3>{{ data.producto.name }}</h3>
+          <div class="product-meta">
+            <span *ngIf="data.producto.sku">
+              <i class="pi pi-qrcode"></i>
+              {{ data.producto.sku }}
+            </span>
+            <span *ngIf="data.producto.category">
+              <i class="pi pi-tag"></i>
+              {{ data.producto.category }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stock-display">
+        <div class="stock-label">Stock Actual</div>
+        <div class="stock-value" [class.low]="data.producto.stock <= data.producto.minStock">
+          <i class="pi pi-database"></i>
+          <span>{{ data.producto.stock }}</span>
+          <small>{{ data.producto.unit || 'unidades' }}</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tipo de Operación -->
+    <div class="form-section">
+      <h3 class="section-title">Tipo de Operación</h3>
+      <div class="operation-selector">
+        <div class="radio-option" [class.selected]="adjustment.tipo === 'entrada'">
+          <p-radioButton
+            name="tipo"
+            value="entrada"
+            [(ngModel)]="adjustment.tipo"
+            inputId="entrada">
+          </p-radioButton>
+          <label for="entrada" class="option-label">
+            <i class="pi pi-plus-circle entrada-icon"></i>
+            <div>
+              <strong>Entrada</strong>
+              <span>Agregar stock</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="radio-option" [class.selected]="adjustment.tipo === 'salida'">
+          <p-radioButton
+            name="tipo"
+            value="salida"
+            [(ngModel)]="adjustment.tipo"
+            inputId="salida">
+          </p-radioButton>
+          <label for="salida" class="option-label">
+            <i class="pi pi-minus-circle salida-icon"></i>
+            <div>
+              <strong>Salida</strong>
+              <span>Retirar stock</span>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cantidad -->
+    <div class="form-section">
+      <h3 class="section-title">Cantidad</h3>
+      <div class="form-field">
+        <label for="cantidad">
+          Cantidad a {{ adjustment.tipo === 'entrada' ? 'agregar' : 'retirar' }}
+          <span class="required">*</span>
+        </label>
+        <p-inputNumber
+          id="cantidad"
+          [(ngModel)]="adjustment.cantidad"
+          [min]="0"
+          [max]="adjustment.tipo === 'salida' ? data.producto.stock : 999999"
+          [showButtons]="true"
+          [style]="{'width': '100%'}">
+        </p-inputNumber>
+        <small *ngIf="adjustment.tipo === 'salida' && adjustment.cantidad > data.producto.stock" class="error-message">
+          La cantidad no puede superar el stock actual
+        </small>
+      </div>
+    </div>
+
+    <!-- Motivo -->
+    <div class="form-section">
+      <h3 class="section-title">Motivo</h3>
+      <div class="form-field">
+        <label for="motivo">
+          Motivo del ajuste
+          <span class="required">*</span>
+        </label>
+        <textarea
+          class="p-inputtextarea"
+          id="motivo"
+          [(ngModel)]="adjustment.motivo"
+          rows="3"
+          placeholder="Ej: Compra a proveedor, Venta, Devolución, Merma, Inventario...">
+        </textarea>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="stock-preview">
+      <div class="preview-header">
+        <i class="pi pi-eye"></i>
+        <span>Vista Previa</span>
+      </div>
+      <div class="preview-content">
+        <div class="preview-item">
+          <span class="preview-label">Stock Actual:</span>
+          <span class="preview-value current">{{ data.producto.stock }}</span>
+        </div>
+        <div class="preview-item">
+          <i class="pi" [ngClass]="adjustment.tipo === 'entrada' ? 'pi-plus' : 'pi-minus'"></i>
+        </div>
+        <div class="preview-item">
+          <span class="preview-label">Ajuste:</span>
+          <span class="preview-value adjustment">{{ adjustment.cantidad || 0 }}</span>
+        </div>
+        <div class="preview-item">
+          <i class="pi pi-arrow-right"></i>
+        </div>
+        <div class="preview-item">
+          <span class="preview-label">Nuevo Stock:</span>
+          <span class="preview-value new" [class.low]="calcularNuevoStock() <= data.producto.minStock">
+            {{ calcularNuevoStock() }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog-actions">
+    <button
+      pButton
+      label="Cancelar"
+      icon="pi pi-times"
+      class="p-button-text"
+      (click)="onCancel()">
+    </button>
+    <button
+      pButton
+      label="Confirmar Ajuste"
+      icon="pi pi-check"
+      [disabled]="!isValid()"
+      (click)="onSave()">
+    </button>
+  </div>
+</div>

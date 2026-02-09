@@ -1,136 +1,206 @@
+<div class="inventario-wrapper">
+  <p-toast position="top-right" [life]="3000" [showTransformOptions]="'translateX(100%)'" [hideTransformOptions]="'translateX(100%)'"></p-toast>
 
-    <div class="inventario-container">
-      <h2>📦 Control de Inventario</h2>
-
-      <!-- Alertas de Stock -->
-      @if (alertasStockBajo().length > 0) {
-        <div class="alert alert-warning">
-          <span class="material-icons">warning</span>
+  <!-- Header con contador de alertas -->
+  <p-card class="mb-4">
+    <ng-template pTemplate="header">
+      <div class="flex justify-content-between align-items-center p-3">
+        <div class="flex align-items-center gap-3">
+          <i class="pi pi-box text-4xl text-primary"></i>
           <div>
-            <strong>¡Atención!</strong> Hay {{ alertasStockBajo().length }} productos con stock bajo que requieren reposición.
+            <h2 class="m-0 text-2xl">Control de Inventario</h2>
+            <p class="m-0 mt-1 text-color-secondary text-sm">
+              Gestión y ajuste de stock de productos
+            </p>
           </div>
         </div>
-      }
-
-      <!-- Tabla de Inventario -->
-      <div class="card">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>Código</th>
-              <th>Producto</th>
-              <th>Stock Actual</th>
-              <th>Stock Mínimo</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (producto of productos(); track producto.id) {
-              <tr [class.stock-bajo]="producto.stock <= producto.stockMinimo">
-                <td><span class="codigo-badge">{{ producto.codigo }}</span></td>
-                <td>
-                  <div class="producto-info">
-                    <div class="producto-nombre">{{ producto.nombre }}</div>
-                    <div class="producto-categoria">{{ producto.categoria }}</div>
-                  </div>
-                </td>
-                <td>
-                  <span class="stock-badge" 
-                    [class.bajo]="producto.stock <= producto.stockMinimo"
-                    [class.critico]="producto.stock < producto.stockMinimo / 2">
-                    {{ producto.stock }}
-                  </span>
-                </td>
-                <td>{{ producto.stockMinimo }}</td>
-                <td>
-                  @if (producto.stock === 0) {
-                    <span class="stock-alert critico">SIN STOCK</span>
-                  } @else if (producto.stock < producto.stockMinimo / 2) {
-                    <span class="stock-alert critico">CRÍTICO</span>
-                  } @else if (producto.stock <= producto.stockMinimo) {
-                    <span class="stock-alert low">BAJO</span>
-                  } @else {
-                    <span class="stock-alert good">NORMAL</span>
-                  }
-                </td>
-                <td>
-                  <button class="btn-action" (click)="abrirAjusteStock(producto)">
-                    <span class="material-icons">inventory</span>
-                    Ajustar Stock
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <p-button
+          label="Actualizar"
+          icon="pi pi-refresh"
+          (onClick)="cargarInventario()"
+          [loading]="loading()"
+          severity="secondary"
+          [outlined]="true">
+        </p-button>
       </div>
-    </div>
+    </ng-template>
 
-    <!-- Modal de Ajuste de Stock -->
-    @if (mostrarModalStock) {
-      <div class="modal-overlay" (click)="cerrarModal()">
-        <div class="modal-content" (click)="$event.stopPropagation()">
-          <div class="modal-header">
-            <h2>Ajustar Stock</h2>
-            <button class="btn-close" (click)="cerrarModal()">
-              <span class="material-icons">close</span>
-            </button>
-          </div>
-          <div class="modal-body">
-            @if (productoSeleccionado) {
-              <div class="producto-detalle">
-                <h3>{{ productoSeleccionado.nombre }}</h3>
-                <p>{{ productoSeleccionado.codigo }}</p>
-                <div class="stock-actual">
-                  <span>Stock Actual:</span>
-                  <strong>{{ productoSeleccionado.stock }} unidades</strong>
-                </div>
-              </div>
-
-              <div class="ajuste-opciones">
-                <button 
-                  class="opcion-btn" 
-                  [class.active]="tipoAjuste === 'entrada'"
-                  (click)="tipoAjuste = 'entrada'">
-                  <span class="material-icons">add_circle</span>
-                  Entrada (Compra)
-                </button>
-                <button 
-                  class="opcion-btn" 
-                  [class.active]="tipoAjuste === 'salida'"
-                  (click)="tipoAjuste = 'salida'">
-                  <span class="material-icons">remove_circle</span>
-                  Salida (Ajuste)
-                </button>
-              </div>
-
-              <div class="form-group">
-                <label>Cantidad a {{ tipoAjuste === 'entrada' ? 'agregar' : 'restar' }}:</label>
-                <input 
-                  type="number" 
-                  [(ngModel)]="cantidadAjuste" 
-                  min="1" 
-                  [max]="tipoAjuste === 'salida' ? productoSeleccionado.stock : 9999"
-                  class="cantidad-input" 
-                />
-              </div>
-
-              <div class="stock-resultado">
-                <span>Nuevo stock:</span>
-                <strong class="stock-nuevo">
-                  {{ calcularNuevoStock() }} unidades
-                </strong>
-              </div>
-            }
-          </div>
-          <div class="modal-footer">
-            <button class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
-            <button class="btn-primary" (click)="confirmarAjuste()">
-              Confirmar Ajuste
-            </button>
+    <!-- Alerta de Stock Bajo -->
+    @if (alertasStockBajo().length > 0) {
+      <p-message severity="warn">
+        <div class="flex align-items-center gap-2">
+          <i class="pi pi-exclamation-triangle text-2xl"></i>
+          <div>
+            <strong>¡Atención!</strong> Hay
+            <strong>{{ alertasStockBajo().length }}</strong>
+            {{ alertasStockBajo().length === 1 ? 'producto' : 'productos' }}
+            con stock bajo que {{ alertasStockBajo().length === 1 ? 'requiere' : 'requieren' }} reposición.
           </div>
         </div>
-      </div>
+      </p-message>
     }
-  
+  </p-card>
+
+  <!-- Tabla de Inventario -->
+  <p-card>
+    <ng-template pTemplate="header">
+      <p-toolbar>
+        <ng-template pTemplate="left">
+          <div class="flex align-items-center gap-2">
+            <i class="pi pi-list text-xl"></i>
+            <span class="font-semibold">Productos en Inventario</span>
+            <p-badge
+              [value]="productos().length.toString()"
+              severity="info">
+            </p-badge>
+          </div>
+        </ng-template>
+        <ng-template pTemplate="right">
+          <span class="p-input-icon-left">
+            <i class="pi pi-search"></i>
+            <input
+              pInputText
+              type="text"
+              [ngModel]="searchValue()"
+              (ngModelChange)="searchValue.set($event)"
+              placeholder="Buscar producto..."
+              class="p-inputtext-sm inventory-search" />
+          </span>
+        </ng-template>
+      </p-toolbar>
+    </ng-template>
+
+    <p-table
+      #dt
+      [value]="productos()"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      [loading]="loading()"
+      [globalFilterFields]="['sku', 'name', 'category']"
+      [tableStyle]="{'min-width': '100%'}"
+      [first]="0"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} productos"
+      [rowHover]="true"
+      dataKey="id"
+      [filterDelay]="300"
+      styleClass="responsive-table inventory-table">
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="sku" style="width: 120px">
+            <div class="flex align-items-center">
+              Código
+              <p-sortIcon field="sku"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="name">
+            <div class="flex align-items-center">
+              Producto
+              <p-sortIcon field="name"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="category" style="width: 150px">
+            <div class="flex align-items-center">
+              Categoría
+              <p-sortIcon field="category"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="stock" style="width: 120px" class="text-center">
+            <div class="flex align-items-center justify-content-center">
+              Stock Actual
+              <p-sortIcon field="stock"></p-sortIcon>
+            </div>
+          </th>
+          <th style="width: 100px" class="text-center">Min. Stock</th>
+          <th style="width: 120px" class="text-center">Estado</th>
+          <th style="width: 150px" class="text-center">Acciones</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-producto>
+        <tr [class.row-stock-bajo]="producto.stock <= producto.minStock">
+          <td data-label="Código">
+            <p-tag
+              [value]="producto.sku"
+              severity="secondary"
+              [style]="{'font-family': 'monospace'}">
+            </p-tag>
+          </td>
+          <td data-label="Producto">
+            <div>
+              <div class="font-semibold text-base">{{ producto.name }}</div>
+              @if (producto.description) {
+                <small class="text-color-secondary">{{ producto.description }}</small>
+              }
+            </div>
+          </td>
+          <td data-label="Categoría">
+            <p-tag [value]="producto.category" [rounded]="true"></p-tag>
+          </td>
+          <td class="text-center" data-label="Stock actual">
+            <div class="flex flex-column align-items-center gap-1">
+              <span
+                class="font-bold text-xl"
+                [class.text-green-600]="producto.stock > producto.minStock"
+                [class.text-orange-600]="producto.stock <= producto.minStock && producto.stock > producto.minStock / 2"
+                [class.text-red-600]="producto.stock <= producto.minStock / 2">
+                {{ producto.stock }}
+              </span>
+              <small class="text-color-secondary">unidades</small>
+            </div>
+          </td>
+          <td class="text-center" data-label="Min. stock">
+            <span class="font-semibold text-color-secondary">
+              {{ producto.minStock }}
+            </span>
+          </td>
+          <td class="text-center" data-label="Estado">
+            <p-tag
+              [value]="getStockLabel(producto)"
+              [severity]="getSeverity(producto)"
+              [style]="{'font-weight': '600'}">
+            </p-tag>
+          </td>
+          <td class="text-center" data-label="Acciones">
+            <p-button
+              label="Ajustar"
+              icon="pi pi-box"
+              (onClick)="abrirAjusteStock(producto)"
+              severity="info"
+              [outlined]="true"
+              size="small"
+              pTooltip="Ajustar cantidad de stock"
+              tooltipPosition="left">
+            </p-button>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <i class="pi pi-inbox text-6xl text-color-secondary mb-3"></i>
+              <p class="text-xl font-semibold">No hay productos en el inventario</p>
+              <p class="text-color-secondary">Los productos aparecerán aquí una vez que sean agregados</p>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="loadingbody">
+        <tr>
+          <td colspan="7">
+            <div class="flex align-items-center justify-content-center p-5">
+              <div class="text-center">
+                <i class="pi pi-spin pi-spinner text-primary" style="font-size: 2rem"></i>
+                <p class="mt-2 text-color-secondary">Cargando inventario...</p>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-card>
+</div>

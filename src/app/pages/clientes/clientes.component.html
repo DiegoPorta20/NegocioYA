@@ -1,165 +1,140 @@
+<div class="page-container">
+  <p-toast position="top-right" [life]="3000" [showTransformOptions]="'translateX(100%)'" [hideTransformOptions]="'translateX(100%)'"></p-toast>
+  <p-confirmDialog></p-confirmDialog>
 
-    <div class="clientes-container">
-      <!-- Header -->
-      <div class="page-header">
-        <div class="header-left">
-          <h2>👥 Gestión de Clientes</h2>
-          <p>Total: {{ clientes().length }} clientes</p>
-        </div>
-        <button class="btn-primary" (click)="abrirFormulario()">
-          <span class="material-icons">person_add</span>
-          Nuevo Cliente
-        </button>
-      </div>
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Clientes</h1>
+      <span class="page-subtitle">{{ clientes().length }} clientes registrados</span>
+    </div>
+    <div class="header-actions">
+      <p-button
+        label="Nuevo Cliente"
+        icon="pi pi-plus"
+        (onClick)="abrirFormulario()"
+      ></p-button>
+    </div>
+  </div>
 
-      <!-- Búsqueda -->
-      <div class="search-container">
-        <div class="search-box">
-          <span class="material-icons">search</span>
-          <input
-            type="text"
-            placeholder="Buscar por nombre, teléfono o documento..."
-            [(ngModel)]="terminoBusqueda"
-            (input)="filtrarClientes()"
-          />
-        </div>
-      </div>
+  <!-- Search Bar -->
+  <div class="search-bar">
+    <span class="p-input-icon-left w-full">
+      <i class="pi pi-search"></i>
+      <input
+        type="text"
+        pInputText
+        placeholder="Buscar por nombre, teléfono o documento..."
+        [(ngModel)]="terminoBusqueda"
+        (input)="filtrarClientes()"
+        class="w-full"
+      />
+    </span>
+  </div>
 
-      <!-- Lista de clientes -->
-      <div class="clientes-grid">
-        @if (clientesFiltrados().length === 0) {
-          <div class="empty-state-card">
-            <span class="material-icons">people_outline</span>
-            <p>No se encontraron clientes</p>
-          </div>
-        }
-        @for (cliente of clientesFiltrados(); track cliente.id) {
-          <div class="cliente-card">
-            <div class="cliente-header">
+  <!-- Data Table -->
+  <div class="data-table-container">
+    <p-table
+      [value]="clientesFiltrados()"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+      responsiveLayout="scroll"
+      styleClass="modern-table responsive-table"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="col-cliente">CLIENTE</th>
+          <th class="col-documento">DOCUMENTO</th>
+          <th class="col-contacto">CONTACTO</th>
+          <th class="col-ubicacion">UBICACIÓN</th>
+          <th class="col-estado">ESTADO</th>
+          <th class="col-actions">ACCIONES</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-cliente>
+        <tr class="table-row-hover">
+          <td data-label="Cliente">
+            <div class="cliente-info">
               <div class="cliente-avatar">
-                {{ cliente.nombre[0] }}{{ cliente.apellido[0] }}
+                {{ getInitials(cliente.fullName) }}
               </div>
-              <div class="cliente-info">
-                <h3>{{ cliente.nombre }} {{ cliente.apellido }}</h3>
-                <p class="cliente-documento">
-                  {{ cliente.tipoDocumento || 'DNI' }}: {{ cliente.documento || 'No registrado' }}
-                </p>
+              <div class="cliente-details">
+                <span class="cliente-name">{{ cliente.fullName }}</span>
+                @if (cliente.company) {
+                  <span class="cliente-company">{{ cliente.company }}</span>
+                }
               </div>
-              <span class="badge" [class.badge-success]="cliente.activo" [class.badge-error]="!cliente.activo">
-                {{ cliente.activo ? 'Activo' : 'Inactivo' }}
-              </span>
             </div>
-            
-            <div class="cliente-detalles">
-              @if (cliente.telefono) {
-                <div class="detalle-item">
-                  <span class="material-icons">phone</span>
-                  <span>{{ cliente.telefono }}</span>
+          </td>
+          <td data-label="Documento">
+            <div class="document-info">
+              <span class="document-type">{{ cliente.documentType || 'DNI' }}</span>
+              <span class="document-number">{{ cliente.documentNumber || 'Sin documento' }}</span>
+            </div>
+          </td>
+          <td data-label="Contacto">
+            <div class="contact-info">
+              @if (cliente.phone) {
+                <div class="contact-item">
+                  <i class="pi pi-phone"></i>
+                  <span>{{ cliente.phone }}</span>
                 </div>
               }
               @if (cliente.email) {
-                <div class="detalle-item">
-                  <span class="material-icons">email</span>
+                <div class="contact-item">
+                  <i class="pi pi-envelope"></i>
                   <span>{{ cliente.email }}</span>
                 </div>
               }
-              @if (cliente.direccion) {
-                <div class="detalle-item">
-                  <span class="material-icons">location_on</span>
-                  <span>{{ cliente.direccion }}</span>
-                </div>
-              }
             </div>
-
-            <div class="cliente-footer">
-              <small>Registrado: {{ formatearFecha(cliente.fechaRegistro) }}</small>
-              <div class="acciones">
-                <button class="btn-icon" (click)="editarCliente(cliente)">
-                  <span class="material-icons">edit</span>
-                </button>
-                <button class="btn-icon danger" (click)="eliminarCliente(cliente)">
-                  <span class="material-icons">delete</span>
-                </button>
-              </div>
+          </td>
+          <td data-label="Ubicación">
+            <span class="location-text">{{ cliente.address || 'Sin dirección' }}</span>
+          </td>
+          <td data-label="Estado">
+            <p-tag
+              [value]="cliente.isActive ? 'ACTIVO' : 'INACTIVO'"
+              [severity]="cliente.isActive ? 'success' : 'danger'"
+            ></p-tag>
+          </td>
+          <td data-label="Acciones">
+            <div class="action-buttons">
+              <p-button
+                icon="pi pi-pencil"
+                [rounded]="true"
+                [text]="true"
+                severity="secondary"
+                (onClick)="editarCliente(cliente)"
+                pTooltip="Editar"
+                tooltipPosition="top"
+              ></p-button>
+              <p-button
+                icon="pi pi-trash"
+                [rounded]="true"
+                [text]="true"
+                severity="danger"
+                (onClick)="eliminarCliente(cliente)"
+                pTooltip="Eliminar"
+                tooltipPosition="top"
+              ></p-button>
             </div>
-          </div>
-        }
-      </div>
-    </div>
+          </td>
+        </tr>
+      </ng-template>
 
-    <!-- Modal de formulario -->
-    @if (mostrarFormulario) {
-      <div class="modal-overlay" (click)="cerrarFormulario()">
-        <div class="modal-content large" (click)="$event.stopPropagation()">
-          <div class="modal-header">
-            <h2>{{ clienteEditando ? 'Editar Cliente' : 'Nuevo Cliente' }}</h2>
-            <button class="btn-close" (click)="cerrarFormulario()">
-              <span class="material-icons">close</span>
-            </button>
-          </div>
-          <div class="modal-body">
-            <form class="cliente-form">
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Nombre *</label>
-                  <input type="text" [(ngModel)]="formulario.nombre" name="nombre" required />
-                </div>
-                <div class="form-group">
-                  <label>Apellido *</label>
-                  <input type="text" [(ngModel)]="formulario.apellido" name="apellido" required />
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Tipo de Documento</label>
-                  <select [(ngModel)]="formulario.tipoDocumento" name="tipoDocumento">
-                    <option value="">Seleccionar...</option>
-                    <option *ngFor="let tipo of tiposDocumento" [value]="tipo">{{ tipo }}</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Número de Documento</label>
-                  <input type="text" [(ngModel)]="formulario.documento" name="documento" />
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Teléfono *</label>
-                  <input type="tel" [(ngModel)]="formulario.telefono" name="telefono" required />
-                </div>
-                <div class="form-group">
-                  <label>Email</label>
-                  <input type="email" [(ngModel)]="formulario.email" name="email" />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label>Dirección</label>
-                <input type="text" [(ngModel)]="formulario.direccion" name="direccion" />
-              </div>
-
-              <div class="form-group">
-                <label>Notas</label>
-                <textarea [(ngModel)]="formulario.notas" name="notas" rows="3"></textarea>
-              </div>
-
-              <div class="form-group">
-                <label class="checkbox-label">
-                  <input type="checkbox" [(ngModel)]="formulario.activo" name="activo" />
-                  <span>Cliente activo</span>
-                </label>
-              </div>
-            </form>
-          </div>
-          <div class="modal-footer">
-            <button class="btn-secondary" (click)="cerrarFormulario()">Cancelar</button>
-            <button class="btn-primary" (click)="guardarCliente()">
-              {{ clienteEditando ? 'Actualizar' : 'Crear' }} Cliente
-            </button>
-          </div>
-        </div>
-      </div>
-    }
-  
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6" class="empty-state">
+            <i class="pi pi-users empty-icon"></i>
+            <p class="empty-text">No se encontraron clientes</p>
+            <p class="empty-subtext">Intenta ajustar tu búsqueda o agrega un nuevo cliente</p>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
